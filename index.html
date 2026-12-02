@@ -108,7 +108,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .task{border-left:5px solid var(--ind);margin-top:18px}
 .task p{margin:4px 0}
 .task .bar{margin:10px 0 8px}
-.task input{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:9em;text-transform:uppercase}
+.task input:not([type=checkbox]){border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:9em}
 .submit{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
 .chk{list-style:none;padding:0;margin:10px 0 0}.chk li{padding:6px 0 6px 26px;position:relative;border-top:1px solid var(--line)}
 .chk li::before{position:absolute;left:2px;font-weight:700}.chk li.y::before{content:"✓"}.chk li.n::before{content:"△"}
@@ -151,6 +151,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <section id="v-home">
     <h2>오늘 풀 제시문을 고르세요</h2>
     <p class="mute">준비 시간 동안 제시문을 읽고 메모한 뒤, 답변 시간에는 소리 내어 답해 보세요. 기록은 이 브라우저에만 저장됩니다.</p>
+    <div class="box task" id="classBox" hidden></div>
     <div class="box task" id="taskBox" hidden></div>
     <div class="setup">
       <div class="box">
@@ -272,7 +273,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
           <textarea id="reflect" rows="4" placeholder="예: 결론을 먼저 말하지 않고 제시문 요약부터 길게 했다."></textarea>
           <div class="row" style="margin-top:14px;justify-content:space-between">
             <div><div class="small mute">자기평가 점수</div><div class="score" id="score">–</div></div>
-            <button class="btn pri" id="save" disabled>기록 저장</button>
+            <div class="row"><label class="small" id="holdWrap" hidden><input type="checkbox" id="holdBox"> 이번 연습은 선생님께 보내지 않기</label><button class="btn pri" id="save" disabled>기록 저장</button></div>
           </div>
         </div>
       </div>
@@ -666,7 +667,7 @@ function filtered(){
     (!q||[s.title,...s.topics,...s.subjects].join(' ').toLowerCase().includes(q)));
 }
 function renderList(){
-  renderTask();
+  renderClass();renderTask();
   const hist=store.get('history',[]),td=task?taskDone():new Set();
   const cnt={};hist.forEach(h=>cnt[h.id]=(cnt[h.id]||0)+1);
   const L=filtered();
@@ -759,7 +760,7 @@ function finish(auto){
       <div class="hint">1: ${esc(r.lo)} · 4: ${esc(r.hi)}</div>
     </div>`).join('');
   $('#kp').innerHTML=run.set.keyPoints.map((k,i)=>`<label><input type="checkbox" data-i="${i}"><span>${esc(k)}</span></label>`).join('');
-  $('#chkOut').innerHTML='';
+  $('#chkOut').innerHTML='';$('#holdBox').checked=false;$('#holdWrap').hidden=!(cls&&me);
   $('#reflect').value='';$('#score').textContent='–';$('#save').disabled=true;$('#save').textContent='기록 저장';
   show('review');
 }
@@ -780,11 +781,13 @@ $('#save').addEventListener('click',()=>{
     followUps:run.fuShown,memo:$('#memo').value,reflect:$('#reflect').value.trim()};
   if(run.examId)rec.examId=run.examId;
   const answer=$('#revAns').value.trim().slice(0,8000);if(answer)rec.answer=answer;
+  if(cls&&me&&$('#holdBox').checked)rec.hold=true; // the student chose to keep this one to themselves
   const h=store.get('history',[]);h.unshift(rec);
   let keep=h.slice(0,200),saved; // storage full: drop the oldest records until it fits
   while(!(saved=store.set('history',keep))&&keep.length>1)keep.pop();
   if(!saved){$('#save').textContent='저장하지 못했습니다 · 다시 시도';return} // nothing was written; keep the review open
   run=null;show('history');
+  submitAll(true); // joined a class: this practice goes to the teacher now
 });
 
 /* ---------- history ---------- */
@@ -884,9 +887,7 @@ function taskDone(){ // distinct sets answered since the assignment was first op
   for(const h of store.get('history',[]))if(h.date>=task.since&&(!task.sets.length||task.sets.includes(h.id)))ids.add(h.id);
   return ids;
 }
-const taskRecords=()=>store.get('history',[]).filter(h=>h.date>=task.since&&(!task.sets.length||task.sets.includes(h.id)));
-const taskUnsent=()=>taskRecords().filter(h=>h.sent!==task.box);
-let taskArm=0,subBusy=false,subNote='';
+let taskArm=0;
 function renderTask(){
   const b=$('#taskBox');b.hidden=!task;if(!task)return;
   const done=Math.min(taskDone().size,task.n),missing=task.sets.filter(id=>!published().some(s=>s.id===id));
@@ -906,51 +907,82 @@ function renderTask(){
     <p>${done>=task.n?'<b>과제를 모두 마쳤습니다.</b>':`${done} / ${task.n}개 완료`} ${dday}</p>
     ${missing.length?`<p class="small late">과제 문항 ${missing.length}개(${missing.map(esc).join(', ')})를 찾을 수 없습니다. 학교 문제은행 연결을 확인하세요.</p>`:''}
     <p class="small mute">자기평가까지 마치고 [기록 저장]을 눌러야 1개로 셉니다. 기록은 이 브라우저에만 저장되므로 과제는 같은 기기·브라우저에서 이어서 하세요.</p>
-    ${task.box?submitHtml():''}`;
+    `;
 }
-function submitHtml(){
-  const all=taskRecords(),wait=taskUnsent().length;
-  return `<div class="submit">
-    <div class="row">
-      <label class="small" for="subCode"><b>제출 코드</b></label>
-      <input id="subCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(store.get('subCode',''))}">
-      <button class="btn pri" id="subBtn" ${subBusy||!wait?'disabled':''}>${wait?`선생님께 제출 (${wait}개)`:'제출할 답변 없음'}</button>
-      <span class="small mute">${all.length-wait?`제출 완료 ${all.length-wait}개`:''}</span>
+/* ---------- class link: once joined, every saved practice goes to the teacher, encrypted on this device ---------- */
+// cls: the teacher's mailbox and public key from the link. me: who the student says they are (travels only inside the ciphertext).
+let cls=store.get('cls',null),me=store.get('me',null);
+if(!cls||!BOX_ID.test(cls.box||'')||!PUB_KEY.test(cls.pk||'')||typeof cls.since!=='string')cls=null;
+const cleanId=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,20);
+if(!me||!cleanId(me.no)||!cleanId(me.name))me=null;
+const clsRecords=()=>cls?store.get('history',[]).filter(h=>h.date>=cls.since&&!h.hold):[];
+const clsUnsent=()=>clsRecords().filter(h=>h.sent!==cls.box);
+let subBusy=false,subNote='',clsArm=0,meEdit=false;
+function renderClass(){
+  const b=$('#classBox');b.hidden=!cls;if(!cls)return;
+  if(!me||meEdit){
+    b.innerHTML=`<h3>선생님 반에 연결하기</h3>
+      <p>학번과 이름을 한 번만 넣으면, 앞으로 <b>[기록 저장]을 누를 때마다 선생님께 자동으로 제출</b>됩니다.</p>
+      <div class="row">
+        <input id="meNo" placeholder="학번" maxlength="20" autocomplete="off" value="${esc(me?me.no:'')}" aria-label="학번">
+        <input id="meName" placeholder="이름" maxlength="20" autocomplete="name" value="${esc(me?me.name:'')}" aria-label="이름">
+        <button class="btn pri" id="meSave">${me?'고치기':'연결하기'}</button>
+        ${me?'':'<button class="btn" id="clsOff">연결하지 않기</button>'}
+      </div>
+      <p class="small" id="subMsg" aria-live="polite">${esc(subNote)}</p>
+      <p class="small mute">보내는 것: 답변 글, 자기평가, 고칠 점, 연습 시간. 보내지 않는 것: 준비 메모. 이 기기에서 암호화되어 이 링크를 준 선생님만 열어 볼 수 있습니다. 연습마다 '보내지 않기'를 고를 수 있습니다.</p>`;
+    return;
+  }
+  const all=clsRecords(),wait=clsUnsent().length;
+  b.innerHTML=`<div class="row" style="justify-content:space-between">
+      <div><h3>선생님께 자동 제출 중</h3><p><b>${esc(me.no)} ${esc(me.name)}</b> · 제출 ${all.length-wait}개${wait?` · <span class="late">아직 못 보낸 것 ${wait}개</span>`:''}</p></div>
+      <div class="row">${wait?`<button class="btn pri" id="subBtn" ${subBusy?'disabled':''}>지금 보내기</button>`:''}<button class="btn" id="meFix">내 정보 고치기</button><button class="btn" id="clsOff">연결 끊기</button></div>
     </div>
-    <p class="small" id="subMsg" aria-live="polite">${esc(subNote)}</p>
-    <p class="small mute">제출하면 답변 글·자기평가·고칠 점이 이 기기에서 암호화되어 과제를 낸 선생님만 열어 볼 수 있습니다. 메모는 보내지 않고, 이름과 학번도 보내지 않습니다. 제출 코드는 선생님께 받으세요.</p>
-  </div>`;
+    <p class="small" id="subMsg" aria-live="polite">${esc(subNote)}</p>`;
 }
-async function submitTask(){
-  if(subBusy||!task||!task.box)return;
-  const say=t=>{subNote=t;renderTask()};
-  const code=String(store.get('subCode','')).trim().toUpperCase(),sch=store.get('school',null);
-  if(!/^[A-Z0-9]{4,8}$/.test(code))return say('선생님께 받은 제출 코드를 입력하세요.');
-  if(!sch||!/^https:\/\//.test(sch.api||''))return say('학교 문제은행에 연결된 뒤에 제출할 수 있습니다. 선생님이 준 링크로 다시 들어오세요.');
+async function submitAll(quiet){
+  if(subBusy||!cls||!me)return;
+  const say=t=>{if(!quiet||!t||/못했/.test(t))subNote=t;renderClass()};
+  const sch=store.get('school',null);
+  if(!clsUnsent().length)return say('');
+  if(!sch||!/^https:\/\//.test(sch.api||''))return say('학교 문제은행에 연결된 뒤에 제출됩니다. 선생님이 준 링크로 다시 들어오세요.');
   if(!window.Seal||!window.crypto||!crypto.subtle)return say('이 브라우저에서는 암호화 제출을 할 수 없습니다. 크롬이나 엣지 최신 버전을 쓰세요.');
   subBusy=true;say('제출하는 중…');
   // The student's own key pair lets the teacher answer with feedback only this browser can open.
   let key=store.get('replyKey',null);
   if(!key||!PUB_KEY.test(key.publicKey||'')||!key.privateJwk){try{key=await Seal.generateKeyPair();if(!store.set('replyKey',key))key=null}catch(e){key=null}}
   let sent=0,fail='';
-  for(const date of taskUnsent().map(r=>r.date)){ // one record per request keeps each row under the sheet's cell limit
+  for(const date of clsUnsent().map(r=>r.date)){ // one record per request keeps each row under the sheet's cell limit
     try{
       const h0=store.get('history',[]),r=h0.find(x=>x.date===date);if(!r)continue;
       if(key&&!RID.test(r.rid||'')){r.rid=Seal.randomId(16);store.set('history',h0)} // kept so a re-send reuses the same reply id
-      const {memo,sent:_s,fb:_f,...rec}=r;rec.reflect=String(rec.reflect||'').slice(0,2000);
-      const data=await Seal.seal(task.pk,{v:1,code,sentAt:new Date().toISOString(),reply:key?{pk:key.publicKey}:null,records:[rec]},task.box);
-      const res=await fetch(sch.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'submit',code:sch.code,box:task.box,data})});
+      const {memo,sent:_s,fb:_f,hold:_h,...rec}=r;rec.reflect=String(rec.reflect||'').slice(0,2000);
+      const data=await Seal.seal(cls.pk,{v:2,student:{no:me.no,name:me.name},sentAt:new Date().toISOString(),reply:key?{pk:key.publicKey}:null,records:[rec]},cls.box);
+      const res=await fetch(sch.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'submit',code:sch.code,box:cls.box,data})});
       const d=await res.json();if(!d||!d.ok)throw new Error((d&&d.error)||'서버가 제출을 받지 못했습니다.');
-      const h=store.get('history',[]),m=h.find(x=>x.date===date);if(m){m.sent=task.box;store.set('history',h)}
+      const h=store.get('history',[]),m=h.find(x=>x.date===date);if(m){m.sent=cls.box;store.set('history',h)}
       sent++;
     }catch(e){fail=e.message||'네트워크 오류';break}
   }
   subBusy=false;
-  say(fail?`${sent?sent+'개는 제출했고, ':''}제출하지 못했습니다: ${fail}`:`${sent}개를 제출했습니다. 선생님이 받아 보면 확인할 수 있습니다.`);
+  say(fail?`${sent?sent+'개는 제출했고, ':''}제출하지 못했습니다: ${fail} · 다음에 앱을 열 때 다시 보냅니다.`:`${sent}개를 선생님께 제출했습니다.`);
+  if(!$('#v-history').hidden)renderHistory();
 }
-$('#taskBox').addEventListener('input',e=>{if(e.target.id==='subCode')store.set('subCode',e.target.value.trim().toUpperCase().slice(0,8))});
+$('#classBox').addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='meSave'){
+    const no=cleanId($('#meNo').value),name=cleanId($('#meName').value);
+    if(!no||!name){subNote='학번과 이름을 모두 넣으세요.';return renderClass()}
+    me={no,name};store.set('me',me);meEdit=false;subNote='';renderClass();submitAll(false);
+  }
+  if(id==='meFix'){meEdit=true;subNote='';renderClass()}
+  if(id==='subBtn')submitAll(false);
+  if(id==='clsOff'){
+    if(me&&!clsArm){clsArm=1;e.target.textContent='한 번 더 누르면 끊습니다';setTimeout(()=>{clsArm=0},4000);return}
+    clsArm=0;cls=null;store.set('cls',null);meEdit=false;subNote='';renderClass(); // already sent answers stay with the teacher
+  }
+});
 $('#taskBox').addEventListener('click',e=>{
-  if(e.target.id==='subBtn')submitTask();
   if(e.target.id==='taskAll'){st.taskOnly=!st.taskOnly;renderList()}
   if(e.target.id==='taskOff'){
     if(!taskArm){taskArm=1;e.target.textContent='한 번 더 누르면 닫습니다';setTimeout(()=>{taskArm=0},4000);return}
@@ -1149,6 +1181,10 @@ function loadDefault(){
 renderChips();show('home');
 {
   let qs={};try{qs=Object.fromEntries(new URLSearchParams(location.search))}catch(e){}
+  if(BOX_ID.test(qs.box||'')&&PUB_KEY.test(qs.pk||'')&&(!cls||cls.box!==qs.box||cls.pk!==qs.pk)){ // a class link: remember this teacher
+    cls={box:qs.box,pk:qs.pk,since:new Date().toISOString()};store.set('cls',cls);renderList();
+  }
+  setTimeout(()=>submitAll(true),4000); // retry anything a lost connection left behind
   const nt=parseTask(qs);
   if(nt&&(!task||task.key!==nt.key)){task={...nt,since:new Date().toISOString()};store.set('task',task);renderList()}
   const saved=store.get('school',null);
