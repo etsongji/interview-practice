@@ -94,13 +94,13 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <nav id="nav">
     <button data-v="students">학생</button>
     <button data-v="answers">답변·피드백<span class="cnt" id="aCnt" hidden></span></button>
-    <button data-v="task">과제 링크</button>
+    <button data-v="task">반 링크</button>
     <button data-v="settings">연결·설정</button>
   </nav>
   <main>
     <section id="v-students">
       <h2>학생</h2>
-      <p class="small mute">제출 코드는 학생에게만 알려 주세요. 서버에는 이름·학번이 올라가지 않고, 코드와 학생의 대응은 이 파일에만 있습니다.</p>
+      <p class="small mute">미리 넣지 않아도 됩니다. 학생이 반 링크로 들어와 학번·이름을 넣고 연습하면, [받아오기]를 할 때 여기에 자동으로 추가됩니다. 지원 대학·면접일 같은 메모를 적어 두려면 수정하세요.</p>
       <div class="scroll"><table id="sTbl"></table></div>
       <form class="card" id="sForm" style="margin-top:16px">
         <h3 id="sTitle">학생 추가</h3>
@@ -123,7 +123,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
         <h3>여러 명 한꺼번에 추가</h3>
         <p class="small mute">한 줄에 한 명씩 "학번 이름" 또는 "학번,이름"으로 붙여 넣으세요.</p>
         <textarea id="bulk" rows="4" placeholder="30101 홍길동"></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn" id="bulkAdd" type="button">추가</button><button class="btn" id="printCodes" type="button">제출 코드표 인쇄</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn" id="bulkAdd" type="button">추가</button><button class="btn" id="printCodes" type="button" hidden>제출 코드표 인쇄</button></div>
       </div>
     </section>
 
@@ -150,18 +150,24 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     </section>
 
     <section id="v-task" hidden>
-      <h2>과제 링크</h2>
-      <p class="small mute">언제까지 몇 개 답변할지 정해 링크를 만듭니다. 이 링크로 들어온 학생은 답변을 내 제출함으로 보낼 수 있습니다. 링크에는 내 공개키와 제출함 번호가 들어가고 학생 정보는 들어가지 않습니다.</p>
+      <h2>반 링크</h2>
       <div class="card">
+        <h3>우리 반 링크</h3>
+        <p class="small mute">이 링크 하나를 단톡방이나 클래스룸에 한 번 올리면 됩니다. 학생이 처음 열 때 학번·이름을 넣으면, 그 뒤로는 연습을 저장할 때마다 답변이 자동으로 나에게 제출됩니다. 링크에는 내 공개키와 제출함 번호만 들어갑니다.</p>
+        <div class="note" id="cOut"></div>
+      </div>
+      <details class="card">
+        <summary style="cursor:pointer"><b>과제로 내기 (선택)</b> <span class="small mute">언제까지 몇 개, 어떤 문항</span></summary>
+        <p class="small mute">기한·개수·문항을 정한 링크를 따로 만듭니다. 이 링크로 들어온 학생에게는 과제 진행 상황이 보이고, 제출은 반 링크와 똑같이 자동입니다.</p>
         <div class="row" style="justify-content:space-between"><h3>문항 고르기</h3><button class="btn" id="tLoad" type="button">공개 문항 불러오기</button></div>
         <div id="tSets" class="small mute">[공개 문항 불러오기]를 누르세요. 문항을 고르지 않고 개수만 적으면 학생이 문항을 자유롭게 고릅니다.</div>
         <div class="grid2" style="margin-top:12px">
           <label class="f"><span>기한(선택)</span><input type="datetime-local" id="tDue"></label>
           <label class="f"><span>답변 개수(비우면 고른 문항 전부)</span><input type="number" id="tN" min="1" max="200"></label>
         </div>
-        <button class="btn pri" id="tMake" type="button">링크 만들기</button>
+        <button class="btn pri" id="tMake" type="button">과제 링크 만들기</button>
         <div class="note" id="tOut" hidden></div>
-      </div>
+      </details>
     </section>
 
     <section id="v-settings" hidden>
@@ -624,7 +630,7 @@ $('#pwForm').addEventListener('submit',async e=>{
 function show(v){
   for(const id of ['students','answers','task','settings'])$('#v-'+id).hidden=id!==v;
   $$('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===v)));
-  if(v==='students')renderStudents();if(v==='answers')renderAnswers();if(v==='settings')renderSettings();
+  if(v==='students')renderStudents();if(v==='answers')renderAnswers();if(v==='settings')renderSettings();if(v==='task')renderClassLink();
   badge();
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
@@ -636,8 +642,8 @@ function badge(){const n=todo();$('#aCnt').hidden=!n;$('#aCnt').textContent=n}
 function newCode(){let c;do{c=Seal.randomId(5)}while(D.students.some(s=>s.code===c));return c}
 function renderStudents(){
   const L=[...D.students].sort((a,b)=>String(a.no).localeCompare(String(b.no),'ko',{numeric:true}));
-  $('#sTbl').innerHTML=L.length?`<thead><tr><th>학번</th><th>이름</th><th>제출 코드</th><th>지원</th><th>면접일</th><th>받은 답변</th><th class="noprint"></th></tr></thead><tbody>`+
-    L.map(s=>`<tr><td>${esc(s.no)}</td><td>${esc(s.name)}</td><td class="code">${esc(s.code)}</td><td>${esc(s.univ)}</td><td>${esc(s.date)}</td><td>${recsOf(s.code).length}</td><td class="noprint"><button class="btn" data-s="${esc(s.id)}">수정</button></td></tr>`).join('')+'</tbody>':
+  $('#sTbl').innerHTML=L.length?`<thead><tr><th>학번</th><th>이름</th><th>지원</th><th>면접일</th><th>받은 답변</th><th class="noprint"></th></tr></thead><tbody>`+
+    L.map(s=>`<tr><td>${esc(s.no)}</td><td>${esc(s.name)}</td><td>${esc(s.univ)}</td><td>${esc(s.date)}</td><td>${recsOf(s.code).length}</td><td class="noprint"><button class="btn" data-s="${esc(s.id)}">수정</button></td></tr>`).join('')+'</tbody>':
     '<tr><td class="empty">아직 등록한 학생이 없습니다.</td></tr>';
 }
 let sArm=0;
@@ -701,9 +707,21 @@ async function fetchInbox(){
     f.textContent='받아오지 못했습니다: '+err.message;
   }
 }
+// A submission names its student inside the ciphertext. Students are matched by number + name, or added to the list.
+// `code` stays as the internal key that ties answers to a student (older submissions carried it directly).
+function studentFor(st){
+  const norm=x=>String(x||'').replace(/\s+/g,'').slice(0,20),no=norm(st&&st.no),name=norm(st&&st.name);
+  if(!no||!name)return null;
+  let s=D.students.find(x=>norm(x.no)===no&&norm(x.name)===name);
+  if(!s){const keep=x=>String(x).replace(/\s+/g,' ').trim().slice(0,20); // shown as the student typed it; spaces only ignored for matching
+    s={id:Seal.randomId(12),code:newCode(),no:keep(st.no),name:keep(st.name),univ:'',date:'',memo:''};D.students.push(s)}
+  return s;
+}
 function merge(p){ // returns the number of new records
-  if(!p||typeof p.code!=='string'||!Array.isArray(p.records))return 0;
-  const code=p.code.trim().toUpperCase().slice(0,12);let n=0;
+  if(!p||!Array.isArray(p.records))return 0;
+  const st=p.student&&typeof p.student==='object'?studentFor(p.student):null;
+  if(!st&&typeof p.code!=='string')return 0;
+  const code=st?st.code:p.code.trim().toUpperCase().slice(0,12);let n=0;
   for(const r of p.records.slice(0,200)){
     if(!r||typeof r!=='object'||typeof r.date!=='string')continue;
     if(D.submissions.some(x=>x.code===code&&x.date===r.date&&x.id===r.id))continue;
@@ -760,12 +778,12 @@ const day=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('ko-KR
 function renderAnswers(){
   const known=new Set(D.students.map(s=>s.code));
   const lost=[...new Set(D.submissions.filter(r=>!known.has(r.code)).map(r=>r.code))];
-  $('#orphans').innerHTML=lost.length?`<div class="note small"><b>명부에 없는 제출 코드</b> ${lost.map(esc).join(', ')} · 학생이 코드를 잘못 넣었을 수 있습니다. 아래 목록에서 열어 확인하세요.</div>`:'';
+  $('#orphans').innerHTML=lost.length?`<div class="note small"><b>학생 목록에 없는 제출</b> ${lost.map(esc).join(', ')} · 학생을 지운 뒤 남은 답변일 수 있습니다. 아래 목록에서 열어 확인하세요.</div>`:'';
   const name=c=>{const s=D.students.find(x=>x.code===c);return s?`${s.no} ${s.name}`:`(미확인) ${c}`};
   const L=[...D.submissions].sort((a,b)=>(a.teacher?1:0)-(b.teacher?1:0)||String(b.date).localeCompare(String(a.date)));
   $('#aTbl').innerHTML=L.length?`<thead><tr><th>학생</th><th>문항</th><th>연습일</th><th>자기평가</th><th>피드백</th></tr></thead><tbody>`+
     L.map(r=>`<tr class="click" data-r="${D.submissions.indexOf(r)}"><td>${esc(name(r.code))}</td><td>${esc(r.title||r.id)}</td><td>${esc(day(r.date))}</td><td>${r.total}/20</td><td>${r.teacher?(r.teacher.sent?'보냄':'작성함 · 안 보냄'):'<b>대기</b>'}</td></tr>`).join('')+'</tbody>':
-    '<tr><td class="empty">받은 답변이 없습니다. 학생이 과제 링크에서 제출한 뒤 [받아오기]를 누르세요.</td></tr>';
+    '<tr><td class="empty">받은 답변이 없습니다. 학생이 반 링크로 들어와 연습한 뒤 [받아오기]를 누르세요.</td></tr>';
   $('#aDetail').innerHTML='';cur=null;badge();sendState();
 }
 $('#aTbl').addEventListener('click',e=>{const tr=e.target.closest('tr.click');if(tr)openAnswer(+tr.dataset.r)});
@@ -824,7 +842,21 @@ async function aiPrompt(r){ // never includes who the student is
   return lines.join('\n');
 }
 
-/* ---------- assignment link ---------- */
+/* ---------- class link (one per teacher) and optional assignment link ---------- */
+function linkBase(){
+  let u;try{u=new URL(D.school.app)}catch(err){u=null}
+  if(!u||u.protocol!=='https:'||!/^https:\/\//.test(D.school.api)||!D.school.code)return null;
+  const q=u.searchParams;q.set('api',D.school.api);q.set('code',D.school.code);q.set('box',D.box.id);q.set('pk',D.box.publicKey);
+  return u;
+}
+function renderClassLink(){
+  const o=$('#cOut'),u=linkBase();
+  if(!u){o.textContent='[연결·설정]에서 학교 문제은행 연결과 학생 앱 주소를 먼저 저장하세요.';return}
+  const l=u.toString();
+  o.innerHTML=`<span class="small break">${esc(l)}</span><div class="row" style="margin-top:6px"><button class="btn pri" type="button" id="cCopy">링크 복사</button></div>`;
+  $('#cCopy').onclick=()=>navigator.clipboard.writeText(l).then(()=>toast('복사했습니다. 학생들에게 한 번만 올리면 됩니다.'),()=>toast('복사가 막혀 있습니다. 직접 선택해 복사하세요.',true));
+}
+
 $('#tLoad').addEventListener('click',async()=>{
   try{
     const b=await loadBank();
@@ -837,11 +869,10 @@ $('#tMake').addEventListener('click',()=>{
   if(raw&&!(/^\d+$/.test(raw)&&n>=1&&n<=200))return toast('답변 개수는 1~200 사이의 정수로 입력하세요.',true);
   if(!sets.length&&!n)return toast('문항을 고르거나 답변 개수를 입력하세요.',true);
   if(sets.length&&n>sets.length)return toast('답변 개수가 고른 문항 수보다 많습니다.',true);
-  let u;try{u=new URL(D.school.app)}catch(err){u=null}
-  if(!u||u.protocol!=='https:'||!/^https:\/\//.test(D.school.api)||!D.school.code)return toast('[연결·설정]에서 학교 문제은행 연결을 먼저 저장하세요.',true);
-  const q=u.searchParams;q.set('api',D.school.api);q.set('code',D.school.code);
+  const u=linkBase();
+  if(!u)return toast('[연결·설정]에서 학교 문제은행 연결을 먼저 저장하세요.',true);
+  const q=u.searchParams;
   if(sets.length)q.set('sets',sets.join(','));if(due)q.set('due',due);if(n)q.set('n',String(n));
-  q.set('box',D.box.id);q.set('pk',D.box.publicKey);
   const l=u.toString();o.hidden=false;
   o.innerHTML=`<b>과제 링크</b><br><span class="small break" id="tLink">${esc(l)}</span><div class="row" style="margin-top:6px"><button class="btn" type="button" id="tCopy">링크 복사</button></div>`;
   $('#tCopy').onclick=()=>navigator.clipboard.writeText(l).then(()=>toast('복사했습니다.'),()=>toast('복사가 막혀 있습니다. 직접 선택해 복사하세요.',true));
