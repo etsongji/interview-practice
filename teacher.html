@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>면접 관리 (교사용 · 내 컴퓨터에만 저장)</title>
+<style>
+:root{--bg:#f4f5f8;--paper:#fff;--ink:#16181d;--mute:#5d6270;--line:#dfe1e7;--ind:#3340c7;--indbg:#2a3190;--red:#e4472f;--green:#1d7a4f;--soft:#eef0f6;--warn:#fff3dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+header{background:var(--indbg);color:#fff;padding:12px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header b{font-size:17px;margin-right:auto}
+header .state{font-size:13px;opacity:.9}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:10px max(4vw,14px);background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{border:0;background:transparent;padding:9px 14px;border-radius:8px;min-height:40px;font-weight:500;color:var(--mute)}
+nav button[aria-current=true]{background:var(--soft);color:var(--ind)}
+nav .cnt{background:var(--red);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:4px}
+main{max-width:1100px;margin:0 auto;padding:22px max(4vw,14px) 60px}
+h2{font-size:24px;margin:0 0 14px}h3{font-size:17px;margin:0 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:8px 14px;min-height:40px;font-weight:500}
+.btn.pri{background:var(--ind);border-color:var(--ind);color:#fff}
+.btn.warn{background:var(--red);border-color:var(--red);color:#fff}
+.btn.head{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute)}.small{font-size:13px}
+input,select,textarea{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;min-height:40px;font-size:15px;width:100%}
+input[type=checkbox]{width:auto;min-height:0}
+textarea{line-height:1.6;resize:vertical}
+label.f{display:block;margin-bottom:12px}label.f>span{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;background:var(--paper)}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.note{background:var(--warn);border-radius:8px;padding:10px 12px;margin:10px 0}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.08em}
+.answer{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:12px;margin:8px 0;word-break:keep-all}
+.lv{display:flex;gap:4px}.lv button{border:1px solid var(--line);background:#fff;border-radius:6px;min-width:38px;min-height:36px;font-weight:700}
+.lv button[aria-pressed=true]{background:var(--ind);color:#fff;border-color:var(--ind)}
+.rub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;margin:8px 0}
+.msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:20;max-width:90vw}
+.msg.err{background:var(--red)}
+.gate{max-width:520px;margin:6vh auto}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+.break{word-break:break-all}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+@media(max-width:700px){.grid2,.grid4{grid-template-columns:minmax(0,1fr)}}
+@media print{header,nav,.btn,.noprint{display:none!important}body{background:#fff}.card{border:0;padding:0}}
+</style>
+</head>
+<body>
+<div id="gate" class="gate">
+  <div class="card">
+    <h2>면접 관리 <span class="small mute">교사용</span></h2>
+    <p class="small mute">학생 명부와 답변은 이 컴퓨터의 관리 파일에만 저장되고, 파일은 비밀번호로 암호화됩니다. 학교 서버(구글 시트)에는 암호문만 오갑니다.</p>
+    <div class="note small"><b>비밀번호를 잊으면 파일을 열 수 없습니다.</b> 파일을 연 뒤 [연결·설정]에서 '구글 계정으로 비밀번호 복구'를 켜 두면 구글 로그인으로 다시 열 수 있습니다. 관리 파일도 따로 백업해 두세요.</div>
+  </div>
+  <form class="card" id="openForm">
+    <h3>관리 파일 열기</h3>
+    <label class="f"><span>관리 파일(.json)</span><input type="file" id="oFile" accept=".json,application/json" required></label>
+    <label class="f"><span>비밀번호</span><input type="password" id="oPw" autocomplete="off" required></label>
+    <button class="btn pri">열기</button>
+  </form>
+  <details class="card" id="recBox">
+    <summary style="cursor:pointer"><b>비밀번호를 잊었나요?</b> <span class="small mute">구글 계정으로 복구</span></summary>
+    <p class="small mute">이 파일에서 구글 복구를 켜 두었고 그 내용을 저장한 적이 있어야 합니다. 복구를 켤 때 쓴 구글 계정으로 로그인하세요.</p>
+    <label class="f"><span>관리 파일(.json)</span><input type="file" id="rFile" accept=".json,application/json"></label>
+    <div class="row"><button class="btn pri" id="rGo" type="button">구글 계정으로 복구</button><span class="small" id="rMsg" aria-live="polite"></span></div>
+    <form id="rForm" style="margin-top:14px" hidden>
+      <div class="note small">파일을 열었습니다. 새 비밀번호를 정하세요.</div>
+      <label class="f"><span>새 비밀번호(10자 이상)</span><input type="password" id="rPw" autocomplete="new-password" minlength="10" required></label>
+      <label class="f"><span>새 비밀번호 확인</span><input type="password" id="rPw2" autocomplete="new-password" required></label>
+      <button class="btn pri">새 비밀번호로 열기</button>
+    </form>
+  </details>
+  <form class="card" id="newForm">
+    <h3>처음이라면: 새 관리 파일 만들기</h3>
+    <label class="f"><span>비밀번호(10자 이상)</span><input type="password" id="nPw" autocomplete="new-password" minlength="10" required></label>
+    <label class="f"><span>비밀번호 확인</span><input type="password" id="nPw2" autocomplete="new-password" required></label>
+    <button class="btn pri">만들기</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header><b>면접 관리</b><span class="state" id="hState"></span>
+    <button class="btn head" id="saveBtn">저장</button><button class="btn head" id="lockBtn">잠그고 닫기</button></header>
+  <nav id="nav">
+    <button data-v="students">학생</button>
+    <button data-v="answers">답변·피드백<span class="cnt" id="aCnt" hidden></span></button>
+    <button data-v="task">과제 링크</button>
+    <button data-v="settings">연결·설정</button>
+  </nav>
+  <main>
+    <section id="v-students">
+      <h2>학생</h2>
+      <p class="small mute">제출 코드는 학생에게만 알려 주세요. 서버에는 이름·학번이 올라가지 않고, 코드와 학생의 대응은 이 파일에만 있습니다.</p>
+      <div class="scroll"><table id="sTbl"></table></div>
+      <form class="card" id="sForm" style="margin-top:16px">
+        <h3 id="sTitle">학생 추가</h3>
+        <input type="hidden" id="sId">
+        <div class="grid4">
+          <label class="f"><span>학번</span><input id="sNo" required></label>
+          <label class="f"><span>이름</span><input id="sName" required></label>
+          <label class="f"><span>지원 대학·전형(선택)</span><input id="sUniv"></label>
+          <label class="f"><span>면접일(선택)</span><input id="sDate" type="date"></label>
+        </div>
+        <label class="f"><span>메모(선택)</span><input id="sMemo"></label>
+        <div class="row" style="justify-content:flex-end">
+          <span class="small mute" id="sHint"></span>
+          <button type="button" class="btn warn" id="sDel" hidden>삭제</button>
+          <button type="button" class="btn" id="sNew">새로 입력</button>
+          <button class="btn pri">저장</button>
+        </div>
+      </form>
+      <div class="card noprint">
+        <h3>여러 명 한꺼번에 추가</h3>
+        <p class="small mute">한 줄에 한 명씩 "학번 이름" 또는 "학번,이름"으로 붙여 넣으세요.</p>
+        <textarea id="bulk" rows="4" placeholder="30101 홍길동"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="bulkAdd" type="button">추가</button><button class="btn" id="printCodes" type="button">제출 코드표 인쇄</button></div>
+      </div>
+    </section>
+
+    <section id="v-answers" hidden>
+      <h2>답변·피드백</h2>
+      <div class="card noprint">
+        <div class="row" style="justify-content:space-between">
+          <div><b>제출함 받아오기</b><div class="small mute" id="fState">학교 서버에 쌓인 암호문을 받아 이 컴퓨터에서 풀고, 서버에서는 지웁니다.</div></div>
+          <button class="btn pri" id="fetchBtn">받아오기</button>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+          <div><b>피드백 보내기</b><div class="small mute" id="pState">작성한 피드백을 학생마다 그 학생만 열 수 있게 암호화해 보냅니다. 학생 앱 [내 기록]에 나타납니다.</div></div>
+          <button class="btn pri" id="sendBtn">피드백 보내기</button>
+        </div>
+        <form id="loginForm" class="grid4" style="margin-top:12px" hidden>
+          <label class="f"><span>이메일</span><input id="lEmail" type="email" required></label>
+          <label class="f"><span>PIN</span><input id="lPin" type="password" inputmode="numeric" autocomplete="off" required></label>
+          <div style="align-self:end;margin-bottom:12px"><button class="btn pri">로그인</button></div>
+        </form>
+      </div>
+      <div id="orphans"></div>
+      <div class="scroll"><table id="aTbl"></table></div>
+      <div id="aDetail"></div>
+    </section>
+
+    <section id="v-task" hidden>
+      <h2>과제 링크</h2>
+      <p class="small mute">언제까지 몇 개 답변할지 정해 링크를 만듭니다. 이 링크로 들어온 학생은 답변을 내 제출함으로 보낼 수 있습니다. 링크에는 내 공개키와 제출함 번호가 들어가고 학생 정보는 들어가지 않습니다.</p>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h3>문항 고르기</h3><button class="btn" id="tLoad" type="button">공개 문항 불러오기</button></div>
+        <div id="tSets" class="small mute">[공개 문항 불러오기]를 누르세요. 문항을 고르지 않고 개수만 적으면 학생이 문항을 자유롭게 고릅니다.</div>
+        <div class="grid2" style="margin-top:12px">
+          <label class="f"><span>기한(선택)</span><input type="datetime-local" id="tDue"></label>
+          <label class="f"><span>답변 개수(비우면 고른 문항 전부)</span><input type="number" id="tN" min="1" max="200"></label>
+        </div>
+        <button class="btn pri" id="tMake" type="button">링크 만들기</button>
+        <div class="note" id="tOut" hidden></div>
+      </div>
+    </section>
+
+    <section id="v-settings" hidden>
+      <h2>연결·설정</h2>
+      <form class="card" id="cForm">
+        <h3>학교 문제은행 연결</h3>
+        <label class="f"><span>학생 배포 링크 붙여 넣기(관리 화면 [설정·가져오기]의 링크)</span><input id="cLink" placeholder="https://…/index.html?api=…&code=…"></label>
+        <div class="grid2">
+          <label class="f"><span>웹 앱 주소</span><input id="cApi" placeholder="https://script.google.com/macros/s/…/exec" required></label>
+          <label class="f"><span>학생 접속 코드</span><input id="cCode" required></label>
+        </div>
+        <label class="f"><span>학생용 연습 앱 주소</span><input id="cApp" placeholder="https://…/index.html" required></label>
+        <button class="btn pri">저장</button>
+      </form>
+      <div class="card">
+        <h3>내 제출함</h3>
+        <p class="small">제출함 번호 <span class="code" id="cBox"></span></p>
+        <p class="small mute">공개키(학생 앱이 암호화에 씁니다. 비밀키는 이 파일 안에만 있습니다.)</p>
+        <p class="small break" id="cPub"></p>
+      </div>
+      <div class="card">
+        <h3>구글 계정으로 비밀번호 복구</h3>
+        <p class="small" id="gState"></p>
+        <p class="small mute">켜 두면 복구 열쇠가 내 구글 드라이브의 앱 전용 숨은 공간에 보관됩니다. 비밀번호를 잊어도 그 구글 계정으로 로그인해 파일을 열고 새 비밀번호를 정할 수 있습니다. 구글에는 열쇠만 가고, 학생 명부와 답변이 든 파일은 올라가지 않습니다. 그 구글 계정과 관리 파일을 둘 다 가진 사람은 파일을 열 수 있으니 구글 계정에 2단계 인증을 켜 두세요.</p>
+        <label class="f"><span>OAuth 클라이언트 ID(학교에서 한 번 만든 값, 설치 안내 참고)</span><input id="gClient" placeholder="….apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
+        <div class="row"><button class="btn pri" id="gOn" type="button">구글 복구 켜기</button><button class="btn" id="gOff" type="button" hidden>구글 복구 끄기</button><span class="small" id="gMsg" aria-live="polite"></span></div>
+      </div>
+      <form class="card" id="pwForm">
+        <h3>비밀번호 바꾸기</h3>
+        <div class="grid2">
+          <label class="f"><span>새 비밀번호(10자 이상)</span><input type="password" id="pNew" autocomplete="new-password" minlength="10" required></label>
+          <label class="f"><span>새 비밀번호 확인</span><input type="password" id="pNew2" autocomplete="new-password" required></label>
+        </div>
+        <button class="btn">비밀번호 바꾸기</button>
+      </form>
+      <div class="card">
+        <h3>AI 채점 보조에 덧붙일 우리 학교 채점기준(선택)</h3>
+        <textarea id="cCriteria" rows="4" placeholder="예: 결론을 먼저 말했는가 / 제시문 (가)와 (나)의 차이를 한 문장으로 정리했는가"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="cCritSave" type="button">저장</button></div>
+      </div>
+      <div class="card">
+        <h3>학년도 정리</h3>
+        <p class="small mute">학생 명부와 받은 답변·피드백을 모두 지웁니다. 연결 설정과 제출함 키는 남습니다.</p>
+        <div class="row"><button class="btn warn" id="wipe" type="button">학생 자료 모두 지우기</button><span class="small mute" id="wipeHint"></span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>/**
+ * Seal: the only cryptography used by the student app and the teacher page (Web Crypto, no libraries).
+ *
+ * seal/open  - encrypt to a recipient's ECDH P-256 public key, so the school sheet stores ciphertext only.
+ *              Layout: version(1) | ephemeral public key(65, raw) | iv(12) | AES-256-GCM ciphertext+tag.
+ *              Key: ECDH shared secret -> HKDF-SHA-256 (info binds both public keys) -> AES-256-GCM.
+ *              `context` (for example the mailbox id) is authenticated, so a blob cannot be replayed elsewhere.
+ * vault*     - the teacher's local file. The data is encrypted with a random data key; the file carries that
+ *              key wrapped by the password (PBKDF2-SHA-256 -> AES-256-GCM) and, optionally, wrapped a second
+ *              time by a random recovery key that is kept somewhere else (the teacher's Google Drive).
+ *              Either the password or the recovery key opens the file; neither is stored in it.
+ * lock/unlock - the earlier single-password file format; still read so old files can be opened.
+ *
+ * Runs in browsers and in Node 19+ (tests). Inlined into the HTML pages by build.py.
+ */
+(function (g) {
+  const subtle = g.crypto.subtle;
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  const VERSION = 1;
+  const PUB_LEN = 65;
+  const IV_LEN = 12;
+  const PBKDF2_ITERATIONS = 600000;
+  const CURVE = { name: 'ECDH', namedCurve: 'P-256' };
+
+  function b64u(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function unb64u(text) {
+    if (typeof text !== 'string' || !/^[A-Za-z0-9_-]*$/.test(text)) throw new Error('bad base64url');
+    const s = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+
+  function concat(...parts) {
+    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out;
+  }
+
+  const random = (n) => g.crypto.getRandomValues(new Uint8Array(n));
+
+  /** New key pair. publicKey is base64url (87 chars, short enough for a link); privateJwk stays with its owner. */
+  async function generateKeyPair() {
+    const pair = await subtle.generateKey(CURVE, true, ['deriveBits']);
+    return {
+      publicKey: b64u(new Uint8Array(await subtle.exportKey('raw', pair.publicKey))),
+      privateJwk: await subtle.exportKey('jwk', pair.privateKey),
+    };
+  }
+
+  function importPublic(publicKey) {
+    const raw = unb64u(publicKey);
+    if (raw.length !== PUB_LEN || raw[0] !== 4) throw new Error('bad public key');
+    return subtle.importKey('raw', raw, CURVE, false, []).then((key) => ({ key, raw }));
+  }
+
+  async function aesKey(privateKey, publicKey, ephemeralRaw, recipientRaw, usage) {
+    const secret = await subtle.deriveBits({ name: 'ECDH', public: publicKey }, privateKey, 256);
+    const hkdf = await subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
+    return subtle.deriveKey(
+      { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: concat(enc.encode('interview-seal-v1'), ephemeralRaw, recipientRaw) },
+      hkdf, { name: 'AES-GCM', length: 256 }, false, [usage]);
+  }
+
+  /** Encrypt a JSON-serialisable value to `recipientPublicKey`. Returns base64url text. */
+  async function seal(recipientPublicKey, value, context) {
+    const recipient = await importPublic(recipientPublicKey);
+    const eph = await subtle.generateKey(CURVE, true, ['deriveBits']);
+    const ephRaw = new Uint8Array(await subtle.exportKey('raw', eph.publicKey));
+    const key = await aesKey(eph.privateKey, recipient.key, ephRaw, recipient.raw, 'encrypt');
+    const iv = random(IV_LEN);
+    const ct = new Uint8Array(await subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: enc.encode(String(context || '')) }, key, enc.encode(JSON.stringify(value))));
+    return b64u(concat(new Uint8Array([VERSION]), ephRaw, iv, ct));
+  }
+
+  /** Decrypt what seal() produced. Throws when the key, the context or the data does not match. */
+  async function open(privateJwk, sealed, context) {
+    const bytes = unb64u(sealed);
+    if (bytes.length < 1 + PUB_LEN + IV_LEN + 16 || bytes[0] !== VERSION) throw new Error('bad sealed data');
+    const ephRaw = bytes.slice(1, 1 + PUB_LEN);
+    const iv = bytes.slice(1 + PUB_LEN, 1 + PUB_LEN + IV_LEN);
+    const priv = await subtle.importKey('jwk', privateJwk, CURVE, false, ['deriveBits']);
+    const eph = await subtle.importKey('raw', ephRaw, CURVE, false, []);
+    const recipientRaw = concat(new Uint8Array([4]), unb64u(privateJwk.x), unb64u(privateJwk.y));
+    const key = await aesKey(priv, eph, ephRaw, recipientRaw, 'decrypt');
+    const plain = await subtle.decrypt(
+      { name: 'AES-GCM', iv, additionalData: enc.encode(String(context || '')) }, key, bytes.slice(1 + PUB_LEN + IV_LEN));
+    return JSON.parse(dec.decode(plain));
+  }
+
+  async function passwordKey(password, salt, iterations, usage) {
+    const base = await subtle.importKey('raw', enc.encode(String(password)), 'PBKDF2', false, ['deriveKey']);
+    return subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, base,
+      { name: 'AES-GCM', length: 256 }, false, [usage]);
+  }
+
+  /** Encrypt a JSON-serialisable value with a password. Returns a plain object to save as a file. */
+  async function lock(password, value, iterations) {
+    const iter = iterations || PBKDF2_ITERATIONS;
+    const salt = random(16);
+    const iv = random(IV_LEN);
+    const key = await passwordKey(password, salt, iter, 'encrypt');
+    const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(value))));
+    return { format: 'interview-locked-v1', kdf: 'PBKDF2-SHA-256', iterations: iter, salt: b64u(salt), iv: b64u(iv), data: b64u(ct) };
+  }
+
+  /** Decrypt what lock() produced. Throws on a wrong password or a changed file. */
+  async function unlock(password, file) {
+    if (!file || file.format !== 'interview-locked-v1' || !(file.iterations >= 100000)) throw new Error('bad locked file');
+    const key = await passwordKey(password, unb64u(file.salt), file.iterations, 'decrypt');
+    const plain = await subtle.decrypt({ name: 'AES-GCM', iv: unb64u(file.iv) }, key, unb64u(file.data));
+    return JSON.parse(dec.decode(plain));
+  }
+
+  /* ---- vault: data key wrapped by the password and, optionally, by a recovery key ---- */
+  const VAULT = 'interview-vault-v2';
+  const vaultAad = enc.encode(VAULT);
+  const aes = (raw, usage) => subtle.importKey('raw', raw, 'AES-GCM', false, [usage]);
+
+  async function wrap(kek, dk) {
+    const iv = random(IV_LEN);
+    const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: vaultAad }, kek, dk));
+    return { iv: b64u(iv), key: b64u(ct) };
+  }
+
+  async function unwrap(kek, w) {
+    return new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: unb64u(w.iv), additionalData: vaultAad }, kek, unb64u(w.key)));
+  }
+
+  /** New vault state for a new file. Keep the returned object in memory while the file is open. */
+  async function vaultCreate(password, iterations) {
+    const vault = { dk: random(32), pass: null, recovery: null };
+    await vaultSetPassword(vault, password, iterations);
+    return vault;
+  }
+
+  /** Set or change the password. The data key stays the same, so a stored recovery key keeps working. */
+  async function vaultSetPassword(vault, password, iterations) {
+    const iter = iterations || PBKDF2_ITERATIONS;
+    const salt = random(16);
+    const w = await wrap(await passwordKey(password, salt, iter, 'encrypt'), vault.dk);
+    vault.pass = { iterations: iter, salt: b64u(salt), iv: w.iv, key: w.key };
+  }
+
+  /**
+   * Turn recovery on (or replace it). Returns { id, key }: store that pair away from the file.
+   * `info` is saved readable in the file so recovery can find the key again (for example the OAuth client id).
+   */
+  async function vaultAddRecovery(vault, info) {
+    const rk = random(32);
+    const w = await wrap(await aes(rk, 'encrypt'), vault.dk);
+    const id = randomId(12);
+    vault.recovery = { ...(info || {}), id, iv: w.iv, key: w.key };
+    return { id, key: b64u(rk) };
+  }
+
+  function vaultRemoveRecovery(vault) { vault.recovery = null; }
+
+  /** Encrypt a JSON-serialisable value into a plain object to save as the file. */
+  async function vaultSeal(vault, value) {
+    if (!vault || !vault.pass) throw new Error('vault has no password');
+    const iv = random(IV_LEN);
+    const ct = new Uint8Array(await subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: vaultAad }, await aes(vault.dk, 'encrypt'), enc.encode(JSON.stringify(value))));
+    const file = { format: VAULT, kdf: 'PBKDF2-SHA-256', pass: vault.pass, iv: b64u(iv), data: b64u(ct) };
+    if (vault.recovery) file.recovery = vault.recovery;
+    return file;
+  }
+
+  async function vaultData(file, dk) {
+    const plain = await subtle.decrypt(
+      { name: 'AES-GCM', iv: unb64u(file.iv), additionalData: vaultAad }, await aes(dk, 'decrypt'), unb64u(file.data));
+    return JSON.parse(dec.decode(plain));
+  }
+
+  /** Open with the password. Returns { value, vault }. Also reads the older single-password format. */
+  async function vaultOpen(password, file) {
+    if (file && file.format === 'interview-locked-v1') {
+      const value = await unlock(password, file);
+      return { value, vault: await vaultCreate(password) }; // re-keyed; the next save writes the new format
+    }
+    if (!file || file.format !== VAULT || !file.pass || !(file.pass.iterations >= 100000)) throw new Error('bad locked file');
+    const kek = await passwordKey(password, unb64u(file.pass.salt), file.pass.iterations, 'decrypt');
+    const dk = await unwrap(kek, file.pass);
+    return { value: await vaultData(file, dk), vault: { dk, pass: file.pass, recovery: file.recovery || null } };
+  }
+
+  /** Open with the recovery key. The returned vault has no password: call vaultSetPassword before sealing. */
+  async function vaultOpenWithRecovery(recoveryKey, file) {
+    if (!file || file.format !== VAULT || !file.recovery) throw new Error('no recovery in this file');
+    const rk = unb64u(recoveryKey);
+    if (rk.length !== 32) throw new Error('bad recovery key');
+    const dk = await unwrap(await aes(rk, 'decrypt'), file.recovery);
+    return { value: await vaultData(file, dk), vault: { dk, pass: null, recovery: file.recovery } };
+  }
+
+  /** Random id from an alphabet without look-alike characters (no 0 O 1 I L). */
+  function randomId(length) {
+    const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 symbols
+    let out = '';
+    while (out.length < length) {
+      for (const b of random(length * 2)) {
+        if (b < 248 && out.length < length) out += alphabet[b % 31]; // 248 = 31 * 8, so no modulo bias
+      }
+    }
+    return out;
+  }
+
+  g.Seal = {
+    generateKeyPair, seal, open, lock, unlock, randomId, PBKDF2_ITERATIONS,
+    vaultCreate, vaultSetPassword, vaultAddRecovery, vaultRemoveRecovery, vaultSeal, vaultOpen, vaultOpenWithRecovery,
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RUBRIC=[['understand','제시문 이해'],['logic','논리 구조'],['evidence','근거 활용'],['critical','비판적 사고'],['delivery','전달력']];
+const FILE_NAME='면접관리.json';
+
+// Fill this in before deploying to spare teachers from typing it (see README, 구글 계정으로 비밀번호 복구).
+const GOOGLE_CLIENT_ID='';
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.appdata'; // the app's own hidden folder only, not the teacher's files
+let D=null;      // decrypted management data; exists only in memory and inside the locked file
+let V=null;      // vault state (data key, wrapped copies); in memory while the file is open so saving does not ask again
+let handle=null; // File System Access handle when the browser supports it
+let dirty=false,token='',BANK=[],cur=null;
+let pending=[]; // inbox rows already merged here; removed from the server only after the file is saved
+
+function toast(t,err){const d=document.createElement('div');d.className='msg'+(err?' err':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),err?6000:2500)}
+function touch(){dirty=true;state()}
+function state(){$('#hState').textContent=dirty?'저장하지 않은 변경이 있습니다':'저장됨';$('#saveBtn').disabled=!dirty}
+window.addEventListener('beforeunload',e=>{if(D&&dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- locked file ---------- */
+function blank(keys){
+  return {v:1,school:{api:'',code:'',app:''},box:{id:Seal.randomId(10),publicKey:keys.publicKey,privateJwk:keys.privateJwk},
+    students:[],submissions:[],criteria:''};
+}
+function checkData(d){ // refuse files that are not ours instead of half-loading them
+  if(!d||d.v!==1||!d.box||!d.box.privateJwk||!Array.isArray(d.students)||!Array.isArray(d.submissions))throw new Error('관리 파일 형식이 아닙니다.');
+  d.school=d.school||{api:'',code:'',app:''};d.criteria=d.criteria||'';return d;
+}
+$('#newForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if($('#nPw').value.length<10)return toast('비밀번호는 10자 이상으로 정하세요.',true);
+  if($('#nPw').value!==$('#nPw2').value)return toast('비밀번호 확인이 다릅니다.',true);
+  D=blank(await Seal.generateKeyPair());V=await Seal.vaultCreate($('#nPw').value);handle=null;dirty=true;enter();
+  toast('새 관리 파일을 만들었습니다. [저장]을 눌러 파일로 보관하세요.');
+});
+$('#openForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=$('#oFile').files[0];if(!f)return;
+  try{
+    const file=JSON.parse(await f.text());
+    const got=await Seal.vaultOpen($('#oPw').value,file);
+    D=checkData(got.value);V=got.vault;handle=null;dirty=file.format!=='interview-vault-v2';enter(); // an old-format file is saved again in the new one
+  }catch(err){D=null;V=null;toast(err.message&&/형식/.test(err.message)?err.message:'열 수 없습니다. 비밀번호나 파일을 확인하세요.',true)}
+});
+async function save(){
+  const text=JSON.stringify(await Seal.vaultSeal(V,D));
+  try{
+    if(!handle&&window.showSaveFilePicker)handle=await window.showSaveFilePicker({suggestedName:FILE_NAME,types:[{description:'면접 관리 파일',accept:{'application/json':['.json']}}]});
+    if(handle){const w=await handle.createWritable();await w.write(text);await w.close()}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=FILE_NAME;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    dirty=false;state();toast(handle?'저장했습니다.':'암호화한 파일을 내려받았습니다. 이전 파일과 바꿔 보관하세요.');
+    if(pending.length&&token){ // the answers are safely in the file now, so the server copy can go
+      const ids=pending;pending=[];
+      try{await post('inboxDelete',{token,box:D.box.id,ids});$('#fState').textContent='저장했고, 서버 제출함에서 받은 제출을 지웠습니다.'}
+      catch(err){pending=ids;$('#fState').textContent='저장은 했지만 서버 제출함을 비우지 못했습니다: '+err.message+' 다시 [받아오기] 후 [저장]을 눌러 주세요.'}
+    }
+  }catch(err){if(err&&err.name==='AbortError')return;toast('저장하지 못했습니다: '+(err.message||err),true)}
+}
+$('#saveBtn').addEventListener('click',save);
+let lockArm=0;
+$('#lockBtn').addEventListener('click',()=>{
+  if(dirty&&!lockArm){lockArm=1;toast('저장하지 않은 변경이 있습니다. 한 번 더 누르면 저장 없이 닫습니다.',true);setTimeout(()=>{lockArm=0},5000);return}
+  D=null;V=null;token='';handle=null;dirty=false;BANK=[];cur=null;pending=[];$('#rForm').hidden=true;$('#rMsg').textContent='';$('#recBox').open=false;
+  $('#app').hidden=true;$('#gate').hidden=false;$('#openForm').reset();$('#newForm').reset();
+  for(const id of ['sTbl','aTbl','aDetail','orphans','tSets'])$('#'+id).innerHTML='';
+});
+function enter(){$('#gate').hidden=true;$('#app').hidden=false;$('#openForm').reset();$('#newForm').reset();$('#rForm').reset();$('#rFile').value='';state();show('students')}
+
+/* ---------- password recovery through the teacher's own Google Drive (app data folder) ---------- */
+// Only the recovery key goes to Google. The file with the students' data never leaves this computer.
+const DRIVE='https://www.googleapis.com/drive/v3/files',DRIVE_UP='https://www.googleapis.com/upload/drive/v3/files';
+const keyName=id=>`interview-recovery-${id}.json`;
+function loadGis(){
+  return new Promise((res,rej)=>{
+    if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+    const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';
+    s.onload=()=>res();s.onerror=()=>rej(new Error('구글 로그인 기능을 불러오지 못했습니다. 인터넷 연결을 확인하세요.'));
+    document.head.appendChild(s);
+  });
+}
+async function googleToken(clientId){
+  if(!/^https?:$/.test(location.protocol))throw new Error('내 컴퓨터 파일로 연 화면에서는 구글 로그인을 쓸 수 없습니다. 학교가 올려 둔 주소(GitHub Pages)로 이 페이지를 여세요.');
+  if(!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(clientId))throw new Error('OAuth 클라이언트 ID를 확인하세요(….apps.googleusercontent.com).');
+  await loadGis();
+  return new Promise((res,rej)=>{
+    const c=google.accounts.oauth2.initTokenClient({client_id:clientId,scope:DRIVE_SCOPE,prompt:'select_account',
+      callback:r=>{
+        if(r&&r.access_token&&google.accounts.oauth2.hasGrantedAllScopes(r,DRIVE_SCOPE))res(r.access_token);
+        else rej(new Error(r&&r.error==='access_denied'?'구글 계정 접근을 허용하지 않았습니다.':'드라이브 앱 데이터 권한을 받지 못했습니다. 로그인 창에서 권한을 허용해 주세요.'));
+      },
+      error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'구글 로그인 창을 닫았습니다.':'구글 로그인 창을 열지 못했습니다. 팝업 차단을 확인하세요.'))});
+    c.requestAccessToken();
+  });
+}
+async function drive(tok,url,opt={}){
+  const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+tok,...(opt.headers||{})}});
+  if(!r.ok)throw new Error(r.status===403?'구글 드라이브가 요청을 거부했습니다(403). 학교 계정에서 드라이브 연동이 막혀 있을 수 있습니다.':`구글 드라이브 요청이 실패했습니다(${r.status}).`);
+  return r;
+}
+async function driveFind(tok,id){
+  const d=await (await drive(tok,`${DRIVE}?spaces=appDataFolder&pageSize=1000&fields=${encodeURIComponent('files(id,name)')}`)).json();
+  return (d.files||[]).filter(f=>f.name===keyName(id));
+}
+async function drivePutKey(tok,rec){
+  const b='seal'+Seal.randomId(20),body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:keyName(rec.id),parents:['appDataFolder'],mimeType:'application/json'})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({v:1,id:rec.id,key:rec.key})}\r\n--${b}--`;
+  await drive(tok,`${DRIVE_UP}?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':`multipart/related; boundary=${b}`},body});
+}
+async function driveGetKey(tok,id){
+  const files=await driveFind(tok,id);
+  if(!files.length)throw new Error('이 구글 계정에는 이 파일의 복구 열쇠가 없습니다. 복구를 켤 때 쓴 계정인지 확인하세요.');
+  const d=await (await drive(tok,`${DRIVE}/${encodeURIComponent(files[0].id)}?alt=media`)).json();
+  if(!d||d.id!==id||typeof d.key!=='string')throw new Error('복구 열쇠 형식이 올바르지 않습니다.');
+  return d.key;
+}
+async function driveDropKey(tok,id){for(const f of await driveFind(tok,id))await drive(tok,`${DRIVE}/${encodeURIComponent(f.id)}`,{method:'DELETE'})}
+
+function renderRecovery(){
+  const r=V.recovery;
+  $('#gState').innerHTML=r?`<b style="color:var(--green)">켜져 있습니다</b>${r.createdAt?` · ${esc(new Date(r.createdAt).toLocaleDateString('ko-KR'))}에 켬`:''}`:'<b>꺼져 있습니다</b> · 비밀번호를 잊으면 이 파일을 열 수 없습니다.';
+  $('#gClient').value=(r&&r.clientId)||GOOGLE_CLIENT_ID||store('gClient')||'';
+  $('#gOn').textContent=r?'복구 열쇠 새로 만들기':'구글 복구 켜기';$('#gOff').hidden=!r;
+}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(err){/* private mode */}return ''}
+if(/^https?:$/.test(location.protocol))$('#recBox').addEventListener('toggle',()=>{loadGis().catch(()=>{})},{once:true}); // ready before the click, so the login popup is not blocked
+$('#gOn').addEventListener('click',async()=>{
+  const m=$('#gMsg'),clientId=$('#gClient').value.trim(),old=V.recovery;
+  try{
+    m.textContent='구글 로그인 창을 확인하세요…';
+    const tok=await googleToken(clientId);
+    m.textContent='복구 열쇠를 보관하는 중…';
+    const rec=await Seal.vaultAddRecovery(V,{clientId,createdAt:new Date().toISOString()});
+    try{
+      await drivePutKey(tok,rec);
+      if(await driveGetKey(tok,rec.id)!==rec.key)throw new Error('보관한 복구 열쇠를 다시 읽지 못했습니다.');
+    }catch(err){V.recovery=old;throw err}
+    store('gClient',clientId);touch();renderRecovery();
+    m.textContent='';await save();
+    // Remove the previous key only once the file on disk points at the new one; until then it is the only way back in.
+    if(old&&!dirty)driveDropKey(tok,old.id).catch(()=>{});
+    $('#gMsg').textContent=dirty?'복구를 켰습니다. [저장]을 눌러야 이 파일에 적용됩니다.':'복구를 켜고 파일을 저장했습니다. 이전에 따로 백업한 파일은 이 복구로 열 수 없으니 새 파일로 다시 백업하세요.';
+  }catch(err){m.textContent='켜지 못했습니다: '+(err.message||err)}
+});
+let gArm=0;
+$('#gOff').addEventListener('click',async()=>{
+  const m=$('#gMsg'),r=V.recovery;if(!r)return;
+  if(!gArm){gArm=1;m.textContent='한 번 더 누르면 구글 복구를 끕니다.';setTimeout(()=>{gArm=0},4000);return}
+  gArm=0;
+  let tok='';try{m.textContent='구글 로그인 창을 확인하세요…';tok=await googleToken(r.clientId)}catch(err){/* still turned off locally */}
+  Seal.vaultRemoveRecovery(V);touch();renderRecovery();m.textContent='';
+  await save();
+  if(dirty){m.textContent='복구를 껐습니다. [저장]을 눌러야 파일에 반영됩니다. 구글에 보관한 열쇠는 그대로 두었습니다.';return}
+  // The key in Drive is removed only after the saved file stopped depending on it.
+  try{if(!tok)throw 0;await driveDropKey(tok,r.id);m.textContent='복구를 끄고 저장했습니다. 구글에 보관한 열쇠도 지웠습니다.'}
+  catch(err){m.textContent='복구를 끄고 저장했습니다. 구글에 보관한 열쇠는 지우지 못했지만, 지금 저장한 파일은 그 열쇠로 열 수 없습니다.'}
+});
+$('#rGo').addEventListener('click',async()=>{
+  const m=$('#rMsg'),f=$('#rFile').files[0];
+  if(!f){m.textContent='관리 파일을 먼저 고르세요.';return}
+  try{
+    let file;try{file=JSON.parse(await f.text())}catch(err){throw new Error('관리 파일 형식이 아닙니다.')}
+    if(!file||!file.recovery||!file.recovery.id)throw new Error('이 파일에는 구글 복구가 켜져 있지 않습니다. 복구를 켠 뒤 저장한 파일이 따로 있는지 찾아보세요.');
+    m.textContent='구글 로그인 창을 확인하세요…';
+    const tok=await googleToken(String(file.recovery.clientId||''));
+    m.textContent='복구 열쇠를 찾는 중…';
+    const got=await Seal.vaultOpenWithRecovery(await driveGetKey(tok,file.recovery.id),file);
+    D=checkData(got.value);V=got.vault;handle=null;
+    m.textContent='';$('#rForm').hidden=false;$('#rPw').focus();
+  }catch(err){D=null;V=null;m.textContent='복구하지 못했습니다: '+(err.message||err)}
+});
+$('#rForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!D||!V)return;
+  if($('#rPw').value.length<10)return toast('비밀번호는 10자 이상으로 정하세요.',true);
+  if($('#rPw').value!==$('#rPw2').value)return toast('비밀번호 확인이 다릅니다.',true);
+  await Seal.vaultSetPassword(V,$('#rPw').value);dirty=true;$('#rForm').hidden=true;enter();
+  toast('새 비밀번호를 정했습니다. [저장]을 눌러야 파일에 적용됩니다.');
+});
+$('#pwForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if($('#pNew').value.length<10)return toast('비밀번호는 10자 이상으로 정하세요.',true);
+  if($('#pNew').value!==$('#pNew2').value)return toast('비밀번호 확인이 다릅니다.',true);
+  await Seal.vaultSetPassword(V,$('#pNew').value);e.target.reset();touch();
+  toast('비밀번호를 바꿨습니다. [저장]을 눌러야 파일에 적용됩니다.');
+});
+
+/* ---------- views ---------- */
+function show(v){
+  for(const id of ['students','answers','task','settings'])$('#v-'+id).hidden=id!==v;
+  $$('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===v)));
+  if(v==='students')renderStudents();if(v==='answers')renderAnswers();if(v==='settings')renderSettings();
+  badge();
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+const recsOf=code=>D.submissions.filter(r=>r.code===code).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const todo=()=>D.submissions.filter(r=>!r.teacher).length;
+function badge(){const n=todo();$('#aCnt').hidden=!n;$('#aCnt').textContent=n}
+
+/* ---------- students ---------- */
+function newCode(){let c;do{c=Seal.randomId(5)}while(D.students.some(s=>s.code===c));return c}
+function renderStudents(){
+  const L=[...D.students].sort((a,b)=>String(a.no).localeCompare(String(b.no),'ko',{numeric:true}));
+  $('#sTbl').innerHTML=L.length?`<thead><tr><th>학번</th><th>이름</th><th>제출 코드</th><th>지원</th><th>면접일</th><th>받은 답변</th><th class="noprint"></th></tr></thead><tbody>`+
+    L.map(s=>`<tr><td>${esc(s.no)}</td><td>${esc(s.name)}</td><td class="code">${esc(s.code)}</td><td>${esc(s.univ)}</td><td>${esc(s.date)}</td><td>${recsOf(s.code).length}</td><td class="noprint"><button class="btn" data-s="${esc(s.id)}">수정</button></td></tr>`).join('')+'</tbody>':
+    '<tr><td class="empty">아직 등록한 학생이 없습니다.</td></tr>';
+}
+let sArm=0;
+function fillStudent(s){
+  $('#sTitle').textContent=s?`${s.name} 수정`:'학생 추가';$('#sId').value=s?s.id:'';
+  $('#sNo').value=s?s.no:'';$('#sName').value=s?s.name:'';$('#sUniv').value=s?s.univ:'';$('#sDate').value=s?s.date:'';$('#sMemo').value=s?s.memo:'';
+  $('#sDel').hidden=!s;$('#sHint').textContent='';sArm=0;
+}
+$('#sTbl').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=D.students.find(x=>x.id===b.dataset.s);if(s){fillStudent(s);$('#sNo').focus()}});
+$('#sNew').addEventListener('click',()=>fillStudent(null));
+$('#sForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v={no:$('#sNo').value.trim(),name:$('#sName').value.trim(),univ:$('#sUniv').value.trim(),date:$('#sDate').value,memo:$('#sMemo').value.trim()};
+  const s=D.students.find(x=>x.id===$('#sId').value);
+  if(s)Object.assign(s,v);else D.students.push({id:Seal.randomId(12),code:newCode(),...v});
+  touch();fillStudent(null);renderStudents();
+});
+$('#sDel').addEventListener('click',()=>{
+  if(!sArm){sArm=1;$('#sHint').textContent='한 번 더 누르면 이 학생과 받은 답변을 지웁니다.';setTimeout(()=>{sArm=0},4000);return}
+  const s=D.students.find(x=>x.id===$('#sId').value);if(!s)return;
+  D.students=D.students.filter(x=>x!==s);D.submissions=D.submissions.filter(r=>r.code!==s.code);
+  touch();fillStudent(null);renderStudents();
+});
+$('#bulkAdd').addEventListener('click',()=>{
+  let n=0;
+  for(const line of $('#bulk').value.split('\n')){
+    const m=line.trim().match(/^(\S+?)[\s,]+(.+)$/);if(!m)continue;
+    if(D.students.some(s=>s.no===m[1]))continue;
+    D.students.push({id:Seal.randomId(12),code:newCode(),no:m[1],name:m[2].trim(),univ:'',date:'',memo:''});n++;
+  }
+  if(n){touch();$('#bulk').value=''}
+  toast(n?`${n}명을 추가했습니다.`:'추가할 학생이 없습니다(형식이 다르거나 이미 있는 학번).',!n);renderStudents();
+});
+$('#printCodes').addEventListener('click',()=>window.print());
+
+/* ---------- school server (Apps Script web app) ---------- */
+// text/plain keeps the POST a "simple" request, so the browser sends no CORS preflight that Apps Script cannot answer.
+async function post(action,body){
+  if(!/^https:\/\//.test(D.school.api))throw new Error('[연결·설정]에서 웹 앱 주소를 먼저 저장하세요.');
+  const r=await fetch(D.school.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...body})});
+  const d=await r.json();
+  if(!d||!d.ok)throw new Error((d&&d.error)||'서버가 요청을 처리하지 못했습니다.');
+  return d;
+}
+async function fetchInbox(){
+  const f=$('#fState');
+  try{
+    f.textContent='받아오는 중…';
+    await post('boxRegister',{token,box:D.box.id});
+    const {items}=await post('inbox',{token,box:D.box.id});
+    let added=0,bad=0;
+    for(const it of items){
+      try{added+=merge(await Seal.open(D.box.privateJwk,it.data,D.box.id))}catch(err){bad++} // rows nobody can open are cleared with the rest
+    }
+    pending=[...new Set([...pending,...items.map(it=>it.id)])];
+    if(items.length)touch(); // saving is what removes them from the server
+    f.textContent=`받은 제출 ${items.length}건 · 새 답변 ${added}개${bad?` · 풀 수 없는 제출 ${bad}건`:''}.${items.length?' [저장]을 누르면 파일에 남기고 서버 제출함에서 지웁니다.':''}`;
+    renderAnswers();
+  }catch(err){
+    if(/만료|로그인|중지/.test(err.message)){token='';$('#loginForm').hidden=false}
+    f.textContent='받아오지 못했습니다: '+err.message;
+  }
+}
+function merge(p){ // returns the number of new records
+  if(!p||typeof p.code!=='string'||!Array.isArray(p.records))return 0;
+  const code=p.code.trim().toUpperCase().slice(0,12);let n=0;
+  for(const r of p.records.slice(0,200)){
+    if(!r||typeof r!=='object'||typeof r.date!=='string')continue;
+    if(D.submissions.some(x=>x.code===code&&x.date===r.date&&x.id===r.id))continue;
+    D.submissions.push({code,receivedAt:new Date().toISOString(),id:String(r.id||''),title:String(r.title||''),track:String(r.track||''),date:r.date,
+      prep:+r.prep||0,ans:+r.ans||0,total:+r.total||0,scores:r.scores&&typeof r.scores==='object'?r.scores:{},kp:+r.kp||0,kpTotal:+r.kpTotal||0,
+      answer:String(r.answer||'').slice(0,8000),reflect:String(r.reflect||'').slice(0,2000),
+      rid:/^[A-HJKMNP-Z2-9]{16}$/.test(r.rid||'')?r.rid:'',replyPk:p.reply&&/^[A-Za-z0-9_-]{87}$/.test(p.reply.pk||'')?p.reply.pk:'',teacher:null}); // rid + replyPk: where and how to send feedback back
+    n++;
+  }
+  return n;
+}
+let afterLogin=null; // what the teacher was trying to do when the login form appeared
+function withLogin(fn){if(token)return fn();afterLogin=fn;$('#loginForm').hidden=false;$('#lEmail').focus()}
+$('#fetchBtn').addEventListener('click',()=>withLogin(fetchInbox));
+$('#sendBtn').addEventListener('click',()=>withLogin(sendFeedback));
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{const r=await post('login',{email:$('#lEmail').value,pin:$('#lPin').value});token=r.token;$('#lPin').value='';$('#loginForm').hidden=true;const fn=afterLogin||fetchInbox;afterLogin=null;fn()}
+  catch(err){toast(err.message,true)}
+});
+const sendable=()=>D.submissions.filter(r=>r.teacher&&!r.teacher.sent&&r.rid&&r.replyPk);
+const unsendable=()=>D.submissions.filter(r=>r.teacher&&!r.teacher.sent&&!(r.rid&&r.replyPk)).length;
+function sendState(){
+  const n=sendable().length,u=unsendable();
+  $('#sendBtn').disabled=!n;$('#sendBtn').textContent=n?`피드백 보내기 (${n}개)`:'피드백 보내기';
+  if(u)$('#pState').textContent=`보낼 수 없는 피드백 ${u}개: 학생 쪽 회신 정보가 없는 제출입니다. 화면으로 보여 주거나 인쇄해 전달하세요.`;
+}
+async function sendFeedback(){
+  const p=$('#pState'),list=sendable();if(!list.length)return;
+  try{
+    p.textContent='보내는 중…';
+    await post('boxRegister',{token,box:D.box.id});
+    let n=0;
+    for(let i=0;i<list.length;i+=50){
+      const part=list.slice(i,i+50),items=[];
+      // Sealed to the key the student's browser made; the server and other teachers cannot read it.
+      for(const r of part)items.push({rid:r.rid,data:await Seal.seal(r.replyPk,{v:1,rid:r.rid,scores:r.teacher.scores,text:r.teacher.text,at:r.teacher.at},r.rid)});
+      await post('feedbackPut',{token,box:D.box.id,items});
+      for(const r of part)r.teacher.sent=true;
+      n+=part.length;touch();
+    }
+    renderAnswers(); // first, because it rewrites this status line
+    const u=unsendable();
+    p.textContent=`피드백 ${n}개를 보냈습니다. 학생이 앱을 열면 [내 기록]에 나타납니다. [저장]을 눌러 보낸 상태를 파일에 남기세요.${u?` 회신 정보가 없는 ${u}개는 화면이나 인쇄로 전달하세요.`:''}`;
+  }catch(err){
+    if(/만료|로그인|중지/.test(err.message)){token='';afterLogin=sendFeedback;$('#loginForm').hidden=false}
+    p.textContent='보내지 못했습니다: '+err.message;sendState();
+  }
+}
+
+/* ---------- answers and feedback ---------- */
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const day=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})};
+function renderAnswers(){
+  const known=new Set(D.students.map(s=>s.code));
+  const lost=[...new Set(D.submissions.filter(r=>!known.has(r.code)).map(r=>r.code))];
+  $('#orphans').innerHTML=lost.length?`<div class="note small"><b>명부에 없는 제출 코드</b> ${lost.map(esc).join(', ')} · 학생이 코드를 잘못 넣었을 수 있습니다. 아래 목록에서 열어 확인하세요.</div>`:'';
+  const name=c=>{const s=D.students.find(x=>x.code===c);return s?`${s.no} ${s.name}`:`(미확인) ${c}`};
+  const L=[...D.submissions].sort((a,b)=>(a.teacher?1:0)-(b.teacher?1:0)||String(b.date).localeCompare(String(a.date)));
+  $('#aTbl').innerHTML=L.length?`<thead><tr><th>학생</th><th>문항</th><th>연습일</th><th>자기평가</th><th>피드백</th></tr></thead><tbody>`+
+    L.map(r=>`<tr class="click" data-r="${D.submissions.indexOf(r)}"><td>${esc(name(r.code))}</td><td>${esc(r.title||r.id)}</td><td>${esc(day(r.date))}</td><td>${r.total}/20</td><td>${r.teacher?(r.teacher.sent?'보냄':'작성함 · 안 보냄'):'<b>대기</b>'}</td></tr>`).join('')+'</tbody>':
+    '<tr><td class="empty">받은 답변이 없습니다. 학생이 과제 링크에서 제출한 뒤 [받아오기]를 누르세요.</td></tr>';
+  $('#aDetail').innerHTML='';cur=null;badge();sendState();
+}
+$('#aTbl').addEventListener('click',e=>{const tr=e.target.closest('tr.click');if(tr)openAnswer(+tr.dataset.r)});
+function openAnswer(i){
+  const r=D.submissions[i];if(!r)return;cur=r;
+  const s=D.students.find(x=>x.code===r.code),t=r.teacher||{scores:{},text:''};
+  $('#aDetail').innerHTML=`<div class="card">
+    <h3>${esc(s?`${s.no} ${s.name}`:`(미확인) ${r.code}`)} · ${esc(r.title||r.id)}</h3>
+    <p class="small mute">${esc(r.id)} · ${esc(day(r.date))} · 준비 ${fmt(r.prep)} · 답변 ${fmt(r.ans)} · 자기평가 ${r.total}/20 · 핵심 요소 ${r.kp}/${r.kpTotal}</p>
+    <b>학생 답변</b><div class="answer">${r.answer?esc(r.answer):'<span class="mute">답변 글이 없습니다(받아쓰기를 쓰지 않았고 직접 입력하지도 않음).</span>'}</div>
+    ${r.reflect?`<p class="small"><b>학생이 적은 고칠 점</b> ${esc(r.reflect)}</p>`:''}
+    <b>교사 채점</b>
+    <div class="rub">${RUBRIC.map(([k,n])=>`<span>${esc(n)} <span class="small mute">학생 자기평가 ${esc(r.scores[k]||'-')}</span></span><span class="lv" data-k="${k}">${[1,2,3,4].map(v=>`<button type="button" aria-pressed="${t.scores[k]===v}" data-n="${v}" aria-label="${esc(n)} ${v}점">${v}</button>`).join('')}</span>`).join('')}</div>
+    <label class="f"><span>피드백</span><textarea id="fbText" rows="6" maxlength="4000">${esc(t.text)}</textarea></label>
+    <div class="row noprint"><button class="btn pri" id="fbSave" type="button">피드백 저장</button><button class="btn" id="aiCopy" type="button">AI 채점 프롬프트 복사</button><button class="btn" id="fbPrint" type="button">인쇄</button><span class="small mute" id="fbHint"></span></div>
+    <p class="small mute noprint">AI 채점 프롬프트에는 문항·채점기준·답변만 들어가고 학생 이름·학번·제출 코드는 들어가지 않습니다. 결과는 참고용이니 읽고 고쳐서 피드백에 붙이세요.</p>
+  </div>`;
+  $('#aDetail').scrollIntoView({block:'start'});
+}
+$('#aDetail').addEventListener('click',async e=>{
+  if(!cur)return;
+  const lv=e.target.closest('.lv button');
+  if(lv){lv.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===lv)));return}
+  if(e.target.id==='fbSave'){
+    const scores={};$$('#aDetail .lv').forEach(g=>{const b=g.querySelector('[aria-pressed=true]');if(b)scores[g.dataset.k]=+b.dataset.n});
+    cur.teacher={scores,text:$('#fbText').value.trim(),at:new Date().toISOString(),sent:false};
+    touch();badge();sendState();$('#fbHint').textContent=cur.rid&&cur.replyPk?'적어 두었습니다. 위의 [피드백 보내기]를 눌러야 학생에게 전달됩니다.':'적어 두었습니다. 이 제출은 앱으로 보낼 수 없으니 화면이나 인쇄로 전달하세요.';
+  }
+  if(e.target.id==='fbPrint')window.print();
+  if(e.target.id==='aiCopy'){
+    try{await navigator.clipboard.writeText(await aiPrompt(cur));$('#fbHint').textContent='복사했습니다. 쓰시는 AI에 붙여 넣으세요.'}
+    catch(err){$('#fbHint').textContent='복사하지 못했습니다: '+(err.message||err)}
+  }
+});
+async function loadBank(){
+  if(BANK.length)return BANK;
+  const u=D.school.api+(D.school.api.includes('?')?'&':'?')+'action=bank&code='+encodeURIComponent(D.school.code);
+  const d=await (await fetch(u,{cache:'no-store'})).json();
+  if(!d.ok)throw new Error(d.error||'문항을 불러오지 못했습니다.');
+  BANK=d.sets;return BANK;
+}
+async function aiPrompt(r){ // never includes who the student is
+  let set=null;try{set=(await loadBank()).find(s=>s.id===r.id)}catch(err){/* prompt still works without the passages */}
+  const lines=['너는 대입 제시문 면접을 지도하는 고등학교 교사를 돕는 채점 보조자다. 아래 문항과 채점기준에 따라 학생의 답변을 채점하고 피드백 초안을 써라.','',
+    '[규칙]','- 답변에 실제로 있는 내용만 근거로 삼고, 없는 내용을 지어내지 않는다.','- 말로 한 답변을 받아쓴 글이므로 맞춤법·띄어쓰기 오류는 감점하지 않는다.','- 모범 답안을 통째로 써 주지 말고, 학생이 스스로 고칠 수 있게 방향을 제시한다.','',
+    '[문항] '+(r.title||r.id)];
+  if(set){
+    for(const p of set.passages)lines.push(`(${p.label}) ${p.text}`);
+    set.questions.forEach((q,i)=>lines.push(`논제 ${i+1}. ${q}`));
+    lines.push('','[답변에 들어가야 할 핵심 요소]',...set.keyPoints.map(k=>'- '+k));
+  }else lines.push('(제시문을 불러오지 못했습니다. 이 아래에 제시문과 논제를 붙여 넣으세요.)');
+  lines.push('','[채점기준] 영역마다 1~4점',...RUBRIC.map(([,n])=>'- '+n));
+  if(D.criteria.trim())lines.push('','[우리 학교 추가 채점기준]',D.criteria.trim());
+  lines.push('','[학생 답변]',r.answer||'(답변 글 없음)','',
+    '[출력 형식]','1. 영역별 점수와 한 줄 근거','2. 핵심 요소별 포함 여부','3. 잘한 점 2가지','4. 고칠 점 2가지(어떻게 고칠지 구체적으로)','5. 학생에게 줄 피드백 글(5문장 이내, 존댓말)');
+  return lines.join('\n');
+}
+
+/* ---------- assignment link ---------- */
+$('#tLoad').addEventListener('click',async()=>{
+  try{
+    const b=await loadBank();
+    $('#tSets').innerHTML=b.length?b.map(s=>`<label style="display:flex;gap:8px;align-items:center;padding:3px 0;color:var(--ink)"><input type="checkbox" value="${esc(s.id)}"><span>${esc(s.id)} · ${esc(s.title)}</span></label>`).join(''):'공개된 문항이 아직 없습니다.';
+  }catch(err){toast(err.message||'문항을 불러오지 못했습니다.',true)}
+});
+$('#tMake').addEventListener('click',()=>{
+  const o=$('#tOut');o.hidden=true;o.textContent='';
+  const sets=$$('#tSets input:checked').map(i=>i.value),raw=$('#tN').value.trim(),n=raw?parseInt(raw,10):0,due=$('#tDue').value.slice(0,16);
+  if(raw&&!(/^\d+$/.test(raw)&&n>=1&&n<=200))return toast('답변 개수는 1~200 사이의 정수로 입력하세요.',true);
+  if(!sets.length&&!n)return toast('문항을 고르거나 답변 개수를 입력하세요.',true);
+  if(sets.length&&n>sets.length)return toast('답변 개수가 고른 문항 수보다 많습니다.',true);
+  let u;try{u=new URL(D.school.app)}catch(err){u=null}
+  if(!u||u.protocol!=='https:'||!/^https:\/\//.test(D.school.api)||!D.school.code)return toast('[연결·설정]에서 학교 문제은행 연결을 먼저 저장하세요.',true);
+  const q=u.searchParams;q.set('api',D.school.api);q.set('code',D.school.code);
+  if(sets.length)q.set('sets',sets.join(','));if(due)q.set('due',due);if(n)q.set('n',String(n));
+  q.set('box',D.box.id);q.set('pk',D.box.publicKey);
+  const l=u.toString();o.hidden=false;
+  o.innerHTML=`<b>과제 링크</b><br><span class="small break" id="tLink">${esc(l)}</span><div class="row" style="margin-top:6px"><button class="btn" type="button" id="tCopy">링크 복사</button></div>`;
+  $('#tCopy').onclick=()=>navigator.clipboard.writeText(l).then(()=>toast('복사했습니다.'),()=>toast('복사가 막혀 있습니다. 직접 선택해 복사하세요.',true));
+});
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  $('#cApi').value=D.school.api;$('#cCode').value=D.school.code;$('#cApp').value=D.school.app;$('#cLink').value='';
+  $('#cBox').textContent=D.box.id;$('#cPub').textContent=D.box.publicKey;$('#cCriteria').value=D.criteria;
+  renderRecovery();$('#gMsg').textContent='';if(/^https?:$/.test(location.protocol))loadGis().catch(()=>{});
+}
+$('#cLink').addEventListener('change',()=>{ // split a pasted student link into its three parts
+  try{const u=new URL($('#cLink').value.trim());const api=u.searchParams.get('api'),code=u.searchParams.get('code');
+    if(api&&code){$('#cApi').value=api;$('#cCode').value=code;u.search='';u.hash='';$('#cApp').value=u.toString()}}catch(err){/* typed by hand instead */}
+});
+$('#cForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const api=$('#cApi').value.trim(),app=$('#cApp').value.trim();
+  if(!/^https:\/\/\S+$/.test(api)||!/^https:\/\/\S+$/.test(app))return toast('주소는 https로 시작해야 합니다.',true);
+  D.school={api,code:$('#cCode').value.trim(),app};BANK=[];token='';touch();toast('연결 정보를 저장했습니다.');
+});
+$('#cCritSave').addEventListener('click',()=>{D.criteria=$('#cCriteria').value;touch();toast('저장했습니다.')});
+let wipeArm=0;
+$('#wipe').addEventListener('click',()=>{
+  if(!wipeArm){wipeArm=1;$('#wipeHint').textContent='한 번 더 누르면 모두 지웁니다. 되돌릴 수 없습니다.';setTimeout(()=>{wipeArm=0;$('#wipeHint').textContent=''},5000);return}
+  wipeArm=0;D.students=[];D.submissions=[];touch();$('#wipeHint').textContent='지웠습니다. [저장]을 눌러 파일에 반영하세요.';badge();
+});
+}
+</script>
+</body>
+</html>
