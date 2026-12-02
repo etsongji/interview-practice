@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제시문면접 연습실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap">
+<style>
+/*
+VOICE: calm exam room, focused, no decoration beyond the paper and the clock.
+IDEA: a printed interview question sheet (가·나·다 boxes) beside a desk timer and a red marking pen.
+PICTURE: the large ring timer + the question sheet itself; the working tool is the picture.
+COLOUR and TYPE: white paper, ink black, indigo #3340c7 for structure, vermilion #e4472f for time running out; Noto Serif KR for passages, IBM Plex Sans KR for UI.
+LAYOUT: sheet left, timer and memo right; stacks as timer, sheet, memo below 900px.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#16181d,#e9eaee);--mute:light-dark(#5d6270,#9aa0ad);
+--line:light-dark(#dfe1e7,#2c2f38);--paper:light-dark(#ffffff,#181a21);--soft:light-dark(#f2f3f7,#1e2029);
+--ind:light-dark(#3340c7,#8f99ff);--indbg:light-dark(#3340c7,#2a3190);--red:light-dark(#e4472f,#ff7a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+header.top{background:var(--indbg);color:#fff;padding:14px max(5vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header.top h1{margin:0;font-size:19px;font-weight:700;margin-right:auto}
+header.top nav{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:8px 16px;min-height:40px}
+.tab[aria-current=true]{background:#fff;color:#1f2680;border-color:#fff}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px) 64px}
+h2{font-size:32px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 10px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 18px;min-height:44px;font-weight:500}
+.btn.pri{background:var(--ind);border-color:var(--ind);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+#preset{width:100%}
+select,input[type=search],input[type=number]{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ind);border-color:var(--ind);color:#fff}
+/* home */
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:22px 0}
+.box{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--paper)}
+.custom{display:none;gap:10px;margin-top:10px}.custom.on{display:flex}
+.custom label{display:flex;gap:6px;align-items:center}
+.custom input{width:84px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--paper);display:flex;flex-direction:column;gap:8px;text-align:left}
+.card:hover{border-color:var(--ind)}
+.card .t{font-family:"Noto Serif KR",serif;font-weight:700;font-size:19px;line-height:1.35}
+.meta{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.tag{background:var(--soft);border-radius:6px;padding:2px 8px}
+.done{color:var(--ind);font-weight:700}
+.school{margin:-6px 0 8px}.school summary{cursor:pointer;min-height:32px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.school .row{margin-top:8px}.school input{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+/* practice */
+.prac{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,3vw,36px);box-shadow:0 1px 0 var(--line),0 12px 32px -24px rgba(0,0,0,.35)}
+.sheet .head{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:18px;flex-wrap:wrap}
+.sheet .head b{font-family:"Noto Serif KR",serif;font-size:22px}
+.psg{border:1px solid var(--ink);padding:16px 18px 14px 18px;margin:0 0 16px;position:relative}
+.psg .lb{position:absolute;top:-13px;left:12px;background:var(--paper);padding:0 8px;font-weight:700;font-family:"Noto Serif KR",serif}
+.psg p{margin:0;font-family:"Noto Serif KR",serif;font-size:16.5px;line-height:1.85;word-break:keep-all}
+.qs{margin:22px 0 0;padding:0;list-style:none;counter-reset:q}
+.qs li{counter-increment:q;padding-left:38px;position:relative;margin:0 0 12px;font-weight:500;word-break:keep-all}
+.qs li::before{content:counter(q);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
+.side{display:flex;flex-direction:column;gap:16px;position:sticky;top:16px}
+.clock{border-radius:14px;background:var(--indbg);color:#fff;padding:18px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.clock.warn{background:var(--red)}
+.ring{width:150px;height:150px}
+.ring circle{fill:none;stroke-width:10}
+.ring .bgc{stroke:rgba(255,255,255,.22)}
+.ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.ring text{fill:#fff;font:700 30px "IBM Plex Sans KR",sans-serif;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.phase{font-size:14px;opacity:.85}.pname{font-size:24px;font-weight:700;line-height:1.2;margin:2px 0 10px}
+.clock .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff;padding:8px 12px;min-height:44px}
+.clock .btn.w{background:#fff;color:#1f2680;border-color:#fff}
+.clock.warn .btn.w{color:var(--red)}
+textarea{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:12px;font-size:16px;line-height:1.6;resize:vertical}
+#memo{min-height:240px}
+.fu{border-left:4px solid var(--red);background:var(--soft);padding:12px 14px;border-radius:0 10px 10px 0;margin:0 0 10px}
+.fu small{color:var(--red);font-weight:700;display:block;margin-bottom:2px}
+.banner{background:var(--soft);border-radius:10px;padding:10px 14px;font-weight:500}
+/* review */
+.rub{display:grid;gap:12px}
+.ritem{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper)}
+.ritem .q{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lv button{border:1px solid var(--line);background:var(--paper);border-radius:8px;min-height:44px;font-weight:700}
+.lv button[aria-pressed=true]{background:var(--ind);color:#fff;border-color:var(--ind)}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.kp label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.kp input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--ind)}
+.score{font-size:52px;font-weight:700;line-height:1;color:var(--ind);font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+/* history */
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ind)}
+.scroll{overflow-x:auto}
+.task{border-left:5px solid var(--ind);margin-top:18px}
+.task p{margin:4px 0}
+.task .bar{margin:10px 0 8px}
+.task input{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:9em;text-transform:uppercase}
+.submit{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.chk{list-style:none;padding:0;margin:10px 0 0}.chk li{padding:6px 0 6px 26px;position:relative;border-top:1px solid var(--line)}
+.chk li::before{position:absolute;left:2px;font-weight:700}.chk li.y::before{content:"✓"}.chk li.n::before{content:"△"}
+.chk li.n b{font-weight:600}.chk .tip{display:block;font-size:13px;opacity:.75}
+.fb{border-top:1px solid var(--line);padding:12px 0 4px;margin-top:12px}
+.fb p{white-space:pre-wrap;margin:8px 0 0;word-break:keep-all}
+.late{color:var(--red);font-weight:700}
+#ansText{min-height:150px}
+td details summary{cursor:pointer;color:var(--ind)}
+td details p{margin:6px 0 0;white-space:pre-wrap}
+/* exam index */
+.xfilter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.4fr);gap:10px}
+.xfilter select,.xfilter input{width:100%}
+.xlist{display:grid;gap:14px;margin-top:14px}
+.xcard h3{font-family:"Noto Serif KR",serif;margin:8px 0 4px}
+.xcard p{margin:6px 0;word-break:keep-all}
+.xcard .row{margin-top:12px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.xrec{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+.xrec .list{margin-top:10px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+[hidden]{display:none!important}
+@media(max-width:900px){.xfilter{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.xfilter input{grid-column:1/-1}.prac,.two{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.setup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){h2{font-size:26px}.clock{grid-template-columns:110px minmax(0,1fr)}.ring{width:110px;height:110px}.pname{font-size:20px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.ring .fg{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>제시문면접 연습실</h1>
+  <nav aria-label="화면">
+    <button class="tab" data-go="home" aria-current="true">문제 고르기</button>
+    <button class="tab" data-go="exams">기출 찾기</button>
+    <button class="tab" data-go="history">내 기록</button>
+  </nav>
+</header>
+<main>
+  <!-- HOME -->
+  <section id="v-home">
+    <h2>오늘 풀 제시문을 고르세요</h2>
+    <p class="mute">준비 시간 동안 제시문을 읽고 메모한 뒤, 답변 시간에는 소리 내어 답해 보세요. 기록은 이 브라우저에만 저장됩니다.</p>
+    <div class="box task" id="taskBox" hidden></div>
+    <div class="setup">
+      <div class="box">
+        <h3>시간 설정</h3>
+        <select id="preset" aria-label="시간 프리셋"></select>
+        <div class="custom" id="custom">
+          <label>준비 <input type="number" id="cPrep" min="1" max="90" value="20">분</label>
+          <label>답변 <input type="number" id="cAns" min="1" max="60" value="10">분</label>
+        </div>
+        <p class="hint">대학별 시간은 언론 보도 기준 참고값입니다. 지원 전 해당 대학 모집요강으로 꼭 확인하세요.</p>
+      </div>
+      <div class="box">
+        <h3>찾기</h3>
+        <div class="chips" id="trackChips" role="group" aria-label="계열"></div>
+        <div class="row" style="margin-top:10px">
+          <input type="search" id="q" placeholder="주제나 제목으로 검색" aria-label="검색" style="flex:1">
+          <button class="btn pri" id="rand">무작위로 시작</button>
+        </div>
+      </div>
+    </div>
+    <details class="box school" id="schoolBox">
+      <summary><b>학교 문제은행</b> <span class="small mute" id="schoolState">연결 안 됨 · 공통 샘플 문항 사용 중</span></summary>
+      <p class="small mute">선생님이 알려 준 연결 주소와 학생 코드를 넣으면 우리 학교 선생님들이 검수한 문항으로 연습합니다. 선생님이 준 링크로 들어왔다면 자동으로 연결됩니다.</p>
+      <div class="row">
+        <input id="sApi" placeholder="연결 주소 (https://script.google.com/...)" aria-label="연결 주소" style="flex:2">
+        <input id="sCode" placeholder="학생 코드" aria-label="학생 코드" style="flex:1">
+        <button class="btn pri" id="sConnect">연결</button>
+        <button class="btn" id="sOff" hidden>연결 해제</button>
+      </div>
+    </details>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="v-prac" hidden>
+    <div class="prac">
+      <article class="sheet" id="sheet"></article>
+      <aside class="side">
+        <div class="clock" id="clock">
+          <svg class="ring" viewBox="0 0 150 150" aria-hidden="true">
+            <circle class="bgc" cx="75" cy="75" r="62"/>
+            <circle class="fg" id="arc" cx="75" cy="75" r="62" transform="rotate(-90 75 75)"/>
+            <text x="75" y="75" id="tt">00:00</text>
+          </svg>
+          <div>
+            <div class="phase" id="phaseLbl">1단계</div>
+            <div class="pname" id="pname">준비 시간</div>
+            <div class="row">
+              <button class="btn" id="pause">일시정지</button>
+              <button class="btn w" id="next">답변 시작</button>
+            </div>
+          </div>
+        </div>
+        <div id="banner" class="banner" hidden></div>
+        <div id="memoBox">
+          <h3>메모</h3>
+          <textarea id="memo" placeholder="제시문의 핵심 주장, 관계, 내 답변 순서를 적어 두세요."></textarea>
+        </div>
+        <div id="fuBox" hidden>
+          <h3>꼬리질문</h3>
+          <div id="fuList"></div>
+          <button class="btn" id="fuBtn">꼬리질문 받기</button>
+        </div>
+        <div id="ansBox" hidden>
+          <h3>내 답변 글</h3>
+          <textarea id="ansText" placeholder="받아쓰기를 켜면 말한 내용이 여기에 적힙니다. 답변을 마친 뒤 직접 고치거나 입력해도 됩니다."></textarea>
+          <p class="small mute" id="sttLive" aria-live="polite"></p>
+          <div class="row"><button class="btn" id="sttBtn" aria-pressed="false">받아쓰기 켜기</button><span class="small mute" id="sttMsg"></span></div>
+          <div class="banner small" id="sttNote" hidden>
+            받아쓰기를 켜면 마이크로 들어온 음성이 이 브라우저를 만든 회사(크롬은 구글, 엣지는 마이크로소프트)의 서버로 보내져 글로 바뀝니다. 이름·학번 같은 개인정보는 말하지 마세요. 켜지 않아도 연습할 수 있고, 답변 글은 직접 입력해도 됩니다.
+            <div class="row" style="margin-top:8px"><button class="btn pri" id="sttAgree">확인하고 켜기</button><button class="btn" id="sttNo">켜지 않기</button></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- EXAM INDEX -->
+  <section id="v-exams" hidden>
+    <h2>대학 기출 찾기</h2>
+    <p class="mute">기출 원문은 여기에 싣지 않습니다. 형식과 주제를 확인한 뒤 원문은 대학이 공개한 공식 보고서에서 읽고, 같은 시간 조건으로 연습해 보세요.</p>
+    <div class="box" style="margin-top:22px">
+      <div class="xfilter">
+        <select id="xUniv" aria-label="대학"></select>
+        <select id="xYear" aria-label="학년도"></select>
+        <select id="xTopic" aria-label="주제"></select>
+        <select id="xSubj" aria-label="연계 교과"></select>
+        <input type="search" id="xq" placeholder="전형·모집단위·주제로 검색" aria-label="기출 검색">
+      </div>
+      <p class="hint" id="xCount"></p>
+    </div>
+    <div class="xlist" id="xlist"></div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="v-review" hidden>
+    <h2>스스로 점검하기</h2>
+    <p class="mute" id="revTitle"></p>
+    <div class="two" style="margin-top:18px">
+      <div>
+        <h3>루브릭 자기평가</h3>
+        <div class="rub" id="rub"></div>
+      </div>
+      <div>
+        <div class="box">
+          <h3>답변에 들어간 핵심 요소</h3>
+          <p class="hint" style="margin-top:0">모범 답안이 아니라, 면접관이 확인하려는 요소입니다. 내 답변에 들어갔으면 체크하세요.</p>
+          <div class="kp" id="kp"></div>
+        </div>
+        <div class="box" style="margin-top:16px">
+          <h3>내 답변 글</h3>
+          <p class="hint" style="margin-top:0">받아쓰기가 잘못 적은 곳을 고치세요. 받아쓰기를 쓰지 않았다면 답변 요지를 직접 적어 두면 나중에 다시 보기 좋습니다.</p>
+          <textarea id="revAns" rows="7" maxlength="8000"></textarea>
+          <div class="row" style="margin-top:10px"><button class="btn" id="chkBtn" type="button">답변 점검</button><span class="small mute">빠진 요소가 있는지 낱말로 찾아봅니다. 점수에는 들어가지 않습니다.</span></div>
+          <div id="chkOut" aria-live="polite"></div>
+        </div>
+        <div class="box" style="margin-top:16px">
+          <h3>다음에 고칠 점</h3>
+          <textarea id="reflect" rows="4" placeholder="예: 결론을 먼저 말하지 않고 제시문 요약부터 길게 했다."></textarea>
+          <div class="row" style="margin-top:14px;justify-content:space-between">
+            <div><div class="small mute">자기평가 점수</div><div class="score" id="score">–</div></div>
+            <button class="btn pri" id="save" disabled>기록 저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="v-history" hidden>
+    <h2>내 연습 기록</h2>
+    <p class="mute" id="histSum"></p>
+    <div id="fbBox" class="box" style="margin:16px 0" hidden></div>
+    <div id="weak" class="box" style="margin:16px 0" hidden></div>
+    <div class="scroll"><table class="stack" id="hist"></table></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="copyHist">기록 복사(JSON)</button>
+      <button class="btn" id="clearHist">기록 모두 지우기</button>
+      <span class="small mute" id="histMsg"></span>
+    </div>
+  </section>
+  <p class="note">공통 샘플 문항 10세트(인문 5, 사회 5)는 연습용으로 새로 쓴 글이며, 교과 교사 검수 전 버전입니다.</p>
+</main>
+
+<script id="bank" type="application/json">[{"id": "H-001", "track": "인문", "title": "기억은 나를 만드는가", "topics": ["정체성", "기억", "자아"], "subjects": ["인문학과 윤리", "윤리와 사상"], "leadSubject": "도덕", "difficulty": 2, "passages": [{"label": "가", "source": "창작", "text": "낡은 배 한 척이 있다. 선원들은 썩은 널빤지를 하나씩 새것으로 바꾸어 끼운다. 몇 해가 지나자 처음의 널빤지는 하나도 남지 않았다. 그런데 누군가 버려진 옛 널빤지를 모두 모아 원래 설계대로 다시 배를 짜 맞춘다. 이제 항구에는 배가 두 척 있다. 사람들은 어느 쪽을 ‘원래의 그 배’라고 불러야 할지 쉽게 답하지 못한다."}, {"label": "나", "source": "창작", "text": "사고로 뇌를 다친 지수 씨는 사고 이전 10년의 기억을 잃었다. 가족은 그를 예전과 같은 사람으로 대하지만, 지수 씨는 사진 속 자신이 낯설다. 그는 일기장에 이렇게 적었다. “몸도 이름도 그대로인데, 그 시절을 살아 낸 사람은 내가 아닌 것 같다. 앞으로 쌓아 갈 기억이 나를 다시 만들어 줄까?”"}, {"label": "다", "source": "창작", "text": "한 철학자는 사람을 같은 사람으로 만드는 것은 몸이 아니라 기억과 성격, 의도처럼 서로 이어지는 마음의 사슬이라고 보았다. 반면 다른 철학자는 기억은 쉽게 왜곡되고 끊어지므로, 같은 몸과 뇌가 이어지는 것이야말로 동일성의 기준이라고 반박하였다. 두 입장은 오늘날 기억 이식이나 의식 업로드 같은 기술 논의에서 다시 맞부딪친다."}], "questions": ["제시문 (가)의 상황을 (다)의 두 입장으로 각각 설명하고, 두 입장이 (나)의 지수 씨에 대해 어떤 판단을 내릴지 비교하시오.", "‘사람을 같은 사람으로 만드는 것’에 대한 자신의 기준을 제시하고, 그 기준이 가진 한계를 함께 말하시오."], "followUps": [{"type": "관계", "text": "(가)의 배와 (나)의 지수 씨는 어떤 점에서 다른 문제라고 볼 수 있나요?"}, {"type": "반론", "text": "기억이 기준이라면, 어린 시절을 거의 기억하지 못하는 우리는 그 아이와 다른 사람인가요?"}, {"type": "적용", "text": "기억을 모두 복사한 인공지능이 생긴다면, 그것은 원래 사람과 같은 사람이라고 할 수 있을까요?"}, {"type": "경험", "text": "본인이 예전과 ‘다른 사람이 되었다’고 느낀 경험이 있다면 무엇 때문이었나요?"}], "keyPoints": ["(다)의 심리적 연속성 입장과 신체적 연속성 입장을 정확히 구분함", "(가)에서 부품 교체된 배와 재조립된 배 중 각 입장이 어느 쪽을 택할지 추론함", "지수 씨 사례에서 두 입장의 판단이 갈리는 지점을 짚음", "자신의 기준을 세우되 반례(기억 상실, 복제 등)에 대한 한계를 인정함"], "keywords": ["심리, 기억, 마음 + 신체, 몸, 뇌", "교체, 바꾼, 바꿔, 새것, 새 널 + 재조립, 조립, 옛, 원래, 짜 맞", "지수 + 기억 + 몸, 신체, 뇌", "기준 + 한계, 반례, 문제"], "school": "COMMON", "status": "published", "author": "", "reviewer": "", "reviewedAt": "", "reviewNote": ""}, {"id": "H-002", "track": "인문", "title": "언어는 생각의 틀인가", "topics": ["언어", "사고", "문화"], "subjects": ["공통국어", "화법과 언어", "사회와 문화"], "leadSubject": "국어", "difficulty": 2, "passages": [{"label": "가", "source": "창작", "text": "어느 섬마을 사람들은 ‘왼쪽’, ‘오른쪽’이라는 말을 쓰지 않는다. 대신 ‘바다 쪽’, ‘산 쪽’처럼 방향을 늘 고정된 지형으로 말한다. 이 마을 아이들은 낯선 건물 안에 들어가서도 어느 쪽이 바다인지 놓치지 않는다고 한다. 연구자들은 말하는 방식이 주의를 기울이는 방식을 바꾼 것인지, 원래 방향 감각이 중요한 환경이 그런 말을 만든 것인지를 두고 논쟁하고 있다."}, {"label": "나", "source": "창작", "text": "새로운 말이 생기면 보이지 않던 것이 보이기 시작한다. ‘감정 노동’이라는 말이 널리 쓰이기 전에도 웃는 얼굴로 화를 삼키는 노동은 있었다. 그러나 이름이 붙은 뒤에야 사람들은 그 고통을 하나의 문제로 묶어 말하고, 제도를 바꾸자고 요구할 수 있었다. 이름은 경험을 발견하는 렌즈이자 함께 행동하게 하는 깃발이다."}, {"label": "다", "source": "창작", "text": "그러나 말이 없다고 생각까지 없는 것은 아니다. 말을 배우기 전의 아기도 수를 비교하고, 원인과 결과를 예측한다. 우리는 적당한 단어가 떠오르지 않아 답답해하는 순간을 자주 겪는데, 이는 생각이 말보다 먼저 있다는 증거이기도 하다. 언어는 생각을 담는 그릇일 뿐 생각을 만드는 틀은 아니라는 주장도 만만치 않다."}], "questions": ["제시문 (가)~(다)를 ‘언어와 사고의 관계’라는 기준으로 분류하고, 각 제시문의 입장을 설명하시오.", "새로운 말을 만들어 사회 문제를 드러내는 일의 의의와 위험을 함께 논하시오."], "followUps": [{"type": "관계", "text": "(가)의 연구자들이 벌이는 논쟁은 (나)와 (다) 중 어느 쪽과 더 가깝나요?"}, {"type": "반론", "text": "새로운 말이 오히려 사람을 낙인찍거나 편을 가르는 데 쓰인 사례는 없을까요?"}, {"type": "적용", "text": "청소년 사이에서 줄임말이 늘어나는 현상을 이 관점으로 어떻게 볼 수 있을까요?"}, {"type": "경험", "text": "어떤 개념을 배우고 나서 세상이 다르게 보인 경험을 말해 주세요."}], "keyPoints": ["(가)는 언어가 사고에 영향을 준다는 가설과 그 역방향 가능성을 함께 제시함을 파악함", "(나)는 언어가 경험을 인식·공유하게 한다는 입장, (다)는 사고가 언어에 앞선다는 입장으로 정리함", "‘영향을 준다’와 ‘결정한다’를 구분하는 등 주장의 강도를 따짐", "명명의 의의(문제 가시화, 연대)와 위험(낙인, 단순화)을 균형 있게 다룸"], "keywords": ["언어, 말 + 영향, 틀, 좌우 + 반대로, 거꾸로, 역으로, 역방향, 환경이, 생활이", "인식, 공유, 드러, 보이 + 앞선, 앞서, 먼저, 없어도", "영향 + 결정", "의의, 가시, 드러, 연대, 공감 + 위험, 낙인, 단순화, 왜곡"], "school": "COMMON", "status": "published", "author": "", "reviewer": "", "reviewedAt": "", "reviewNote": ""}, {"id": "H-003", "track": "인문", "title": "좋은 삶은 즐거운 삶인가", "topics": ["행복", "쾌락", "의미"], "subjects": ["윤리와 사상", "현대사회와 윤리", "인문학과 윤리"], "leadSubject": "도덕", "difficulty": 1, "passages": [{"label": "가", "source": "창작", "text": "실험실에 ‘경험 기계’가 있다고 상상해 보자. 기계에 연결되면 평생 원하는 모든 즐거움을 실제처럼 느낄 수 있다. 소설을 쓰고, 친구를 사귀고, 상을 받는 경험이 모두 가능하다. 다만 그것은 실제로 일어난 일이 아니며, 기계에 들어가면 그 사실도 잊는다. 많은 사람은 이 제안을 받아들이기를 망설인다."}, {"label": "나", "source": "창작", "text": "삶이 좋은지 판단하는 가장 확실한 기준은 그 삶을 사는 사람이 얼마나 즐겁고 괴로운지다. 고통이 적고 즐거움이 많을수록 좋은 삶이며, 이 밖의 기준은 결국 즐거움으로 이어지기 때문에 가치가 있다. 우정이 좋은 것은 함께 있을 때 즐겁기 때문이고, 건강이 좋은 것은 아프지 않기 때문이다."}, {"label": "다", "source": "창작", "text": "새벽마다 밭에 나가는 노인은 허리가 아프고 수확도 변변치 않다. 자식들은 이제 그만 쉬라고 하지만 노인은 고개를 젓는다. “힘들지. 그래도 내가 기른 걸 이웃과 나눌 때, 내가 아직 쓸모 있는 사람이란 걸 느껴.” 그의 하루는 즐겁다기보다 고단하지만, 그는 자신의 삶이 의미 있다고 말한다."}], "questions": ["제시문 (나)의 입장에서 (가)의 경험 기계를 거부할 이유가 있는지 논하시오.", "(다)의 노인의 삶을 근거로 ‘좋은 삶’의 기준을 제시하고, 그것이 (나)의 입장과 어떻게 다른지 설명하시오."], "followUps": [{"type": "관계", "text": "(가)에서 사람들이 망설이는 이유는 (다)의 노인이 말한 것과 어떤 공통점이 있나요?"}, {"type": "반론", "text": "노인이 느끼는 ‘보람’도 결국 일종의 즐거움 아닌가요?"}, {"type": "적용", "text": "SNS에서 즐거운 순간만 골라 보여 주는 문화를 이 관점으로 평가해 보세요."}, {"type": "경험", "text": "즐겁지는 않았지만 의미 있었다고 생각하는 활동이 있나요?"}], "keyPoints": ["(나)를 쾌락주의적 행복관으로 정확히 요약함", "(가)의 사고실험이 ‘실제로 사는 것’, ‘진짜 관계’ 같은 즐거움 이외의 가치를 드러냄을 지적함", "(다)에서 의미·자기실현·관계가 좋은 삶의 요소가 될 수 있음을 끌어냄", "‘보람도 즐거움’이라는 반론에 대해 개념을 구분해 답함"], "keywords": ["쾌락, 즐거움 + 고통, 괴로", "기계 + 실제, 진짜, 현실", "노인 + 의미, 보람, 자기실현, 관계, 쓸모, 나눔, 나눌", "보람 + 즐거움, 쾌락 + 구분, 구별, 다르, 차이"], "school": "COMMON", "status": "published", "author": "", "reviewer": "", "reviewedAt": "", "reviewNote": ""}, {"id": "H-004", "track": "인문", "title": "인공지능이 만든 그림은 예술인가", "topics": ["예술", "창의성", "인공지능"], "subjects": ["인문학과 윤리", "현대사회와 윤리", "미술과 매체"], "leadSubject": "도덕", "difficulty": 2, "passages": [{"label": "가", "source": "창작", "text": "한 지역 미술 공모전에서 인공지능 도구로 만든 그림이 대상을 받았다. 출품자는 수백 번 명령어를 고치고 결과물 수천 장 가운데 하나를 골라 다듬었다고 밝혔다. 다른 참가자들은 “붓 한 번 들지 않은 사람이 상을 받았다”며 반발했고, 심사위원은 “작품만 보고 심사했으며 규정에 금지 조항이 없었다”고 답했다."}, {"label": "나", "source": "창작", "text": "예술의 가치는 작품 안에 있지 않고, 작품을 만든 사람의 의도와 고민, 그리고 그것이 놓인 맥락에 있다. 같은 모양의 변기라도 공장 창고에 있으면 물건이고, 한 작가가 질문을 던지며 전시장에 놓으면 작품이 된다. 무엇을 왜 선택했는지 설명할 수 있는 사람이 있을 때 비로소 예술이 시작된다."}, {"label": "다", "source": "창작", "text": "사진기가 처음 등장했을 때 많은 화가는 기계가 찍은 상은 예술이 될 수 없다고 했다. 셔터만 누르면 되는 일에 무슨 재능이 필요하냐는 것이다. 하지만 사진가들은 무엇을, 언제, 어떤 각도로 담을지 고르는 일이 곧 창작이라고 맞섰고, 사진은 오늘날 하나의 예술 장르가 되었다."}], "questions": ["제시문 (나)와 (다)의 관점에서 (가)의 수상작을 각각 평가하시오.", "인공지능을 활용한 창작물을 공모전에서 어떻게 다루어야 할지 자신의 기준을 제시하시오."], "followUps": [{"type": "관계", "text": "(다)의 사진과 (가)의 인공지능 그림은 어떤 점에서 다르다고 볼 수 있을까요?"}, {"type": "반론", "text": "관람자가 감동했다면 누가, 어떻게 만들었는지가 정말 중요한가요?"}, {"type": "적용", "text": "학교 수행평가에서 인공지능 사용을 어디까지 허용해야 할까요?"}, {"type": "경험", "text": "인공지능 도구를 써서 무언가를 만들어 본 적이 있다면, 그 결과물이 ‘내 것’이라고 느꼈나요?"}], "keyPoints": ["(나)는 의도·맥락 중심의 예술관, (다)는 새로운 매체를 창작으로 받아들인 역사적 사례임을 정리함", "(나)의 관점에서는 선택과 수정 과정의 의도를 설명할 수 있는지가 관건임을 짚음", "(다)와 (가)의 유사점(선택이 창작)과 차이점(생성 주체, 기존 작품 학습)을 비교함", "공모전 규정 제안 시 공정성(동일 조건)과 새로운 표현 존중을 함께 고려함"], "keywords": ["의도, 맥락 + 사진, 매체", "의도 + 선택, 수정, 고르, 골라, 다듬", "비슷, 유사, 공통, 마찬가지 + 차이, 다르, 다른 + 학습, 생성, 주체", "공정, 동일, 같은 조건, 부문, 구분 + 존중, 인정, 허용, 새로운"], "school": "COMMON", "status": "published", "author": "", "reviewer": "", "reviewedAt": "", "reviewNote": ""}, {"id": "H-005", "track": "인문", "title": "관용은 어디까지 관용해야 하는가", "topics": ["관용", "표현의 자유", "다원주의"], "subjects": ["윤리와 사상", "현대사회와 윤리", "정치"], "leadSubject": "도덕", "difficulty": 3, "passages": [{"label": "가", "source": "창작", "text": "다양한 생각이 공존하는 사회가 건강하다. 내 생각과 다르고 불쾌하더라도 남의 의견을 억누르지 않는 태도, 그것이 관용이다. 틀린 생각은 금지가 아니라 더 나은 생각과의 자유로운 경쟁 속에서 힘을 잃는다. 누가 옳고 그른지를 권력이 정하기 시작하면, 그 칼날은 언젠가 나를 향할 수 있다."}, {"label": "나", "source": "창작", "text": "한 온라인 커뮤니티는 ‘모든 의견 환영’을 원칙으로 삼았다. 그런데 특정 집단을 조롱하고 위협하는 글이 늘자 그 집단 회원들이 하나둘 떠났다. 남은 공간에서는 비슷한 목소리만 커졌다. 운영자는 고민에 빠졌다. 모든 의견을 허용한 결과, 오히려 다양한 의견이 사라진 것이다."}, {"label": "다", "source": "창작", "text": "관용을 무한히 베풀면 관용 자체가 사라질 수 있다. 관용하지 않는 사람들에게까지 관용을 베풀어 그들이 다른 이의 목소리를 짓밟도록 내버려 둔다면, 결국 관용하는 사회는 무너진다. 따라서 관용하는 사회는 관용을 파괴하려는 행위에 대해서만큼은 관용하지 않을 권리를 가져야 한다."}], "questions": ["제시문 (나)의 상황을 (가)와 (다)의 관점에서 각각 해석하고, 두 관점의 긴장 관계를 설명하시오.", "‘관용하지 않을 대상’을 정할 때 필요한 기준과 그 기준을 누가 정해야 하는지 논하시오."], "followUps": [{"type": "관계", "text": "(가)가 경계하는 위험은 (다)의 주장에도 그대로 적용되지 않나요?"}, {"type": "반론", "text": "‘불관용’의 기준이 정권이나 다수의 입맛에 따라 바뀐다면 어떻게 하죠?"}, {"type": "적용", "text": "학교 게시판이나 단체 대화방의 규칙을 만든다면 어떤 원칙을 넣겠어요?"}, {"type": "경험", "text": "나와 크게 다른 의견을 끝까지 듣기 어려웠던 적이 있나요? 그때 무엇이 어려웠나요?"}], "keyPoints": ["(가)는 사상의 자유로운 경쟁에 기초한 관용론, (다)는 관용의 역설을 제기함을 정리함", "(나)가 ‘무제한 관용이 다양성을 해치는’ 역설의 구체적 사례임을 연결함", "의견 내용 자체와 타인의 표현을 막는 행위(위협, 조롱)를 구분하는 기준을 제시함", "기준 결정 주체의 문제(권력 남용 위험, 절차적 정당성)를 함께 다룸"], "keywords": ["경쟁, 자유 + 역설, 무한, 무제한", "커뮤니티, 운영자 + 떠나, 다양성, 사라, 역설", "의견, 내용, 생각 + 행위, 위협, 조롱, 막는, 억압 + 구분, 구별, 나누, 기준", "누가, 주체 + 남용, 권력, 절차, 정당성, 합의"], "school": "COMMON", "status": "published", "author": "", "reviewer": "", "reviewedAt": "", "reviewNote": ""}, {"id": "S-001", "track": "사회", "title": "넛지는 자유를 존중하는가", "topics": ["넛지", "선택 설계", "자율성"], "subjects": ["통합사회1", "경제", "현대사회와 윤리"], "leadSubject": "사회", "difficulty": 2, "passages": [{"label": "가", "source": "창작", "text": "한 학교 급식실은 메뉴는 그대로 두고 배치만 바꾸었다. 과일과 채소를 줄의 맨 앞, 눈높이에 두고 튀김류는 뒤쪽에 놓았다. 학생들은 여전히 무엇이든 고를 수 있었지만 한 달 뒤 과일 섭취량이 눈에 띄게 늘었다. 이처럼 선택지를 없애지 않으면서 사람들이 더 나은 쪽을 고르도록 슬쩍 유도하는 설계를 ‘넛지’라고 한다."}, {"label": "나", "source": "창작", "text": "사람들은 늘 합리적으로 판단하지 않는다. 귀찮아서 기본값을 그대로 두고, 당장의 즐거움 때문에 미래의 이익을 놓친다. 어차피 선택지를 어떤 순서로든 배치해야 한다면, 사람들에게 이로운 방향으로 설계하는 것이 낫다. 강제하지 않고 언제든 빠져나갈 수 있으므로 자유는 그대로 보장된다."}, {"label": "다", "source": "창작", "text": "한 쇼핑 앱은 구독 해지 버튼을 메뉴 깊숙이 숨기고, 해지 직전에 “정말 혜택을 포기하시겠어요?”라는 문구를 세 번 띄운다. 회사는 고객에게 선택권을 모두 주었다고 말한다. 그러나 사용자들은 자신이 원하지 않는 결제를 계속하게 되었다고 불만을 터뜨린다. 누가 무엇을 위해 설계하느냐에 따라 같은 기법이 전혀 다른 얼굴을 한다."}], "questions": ["제시문 (가)와 (다)를 (나)의 논리로 평가하고, 두 사례의 차이를 설명하시오.", "정부나 기업이 넛지를 사용할 때 지켜야 할 조건을 제시하시오."], "followUps": [{"type": "관계", "text": "(나)의 ‘언제든 빠져나갈 수 있다’는 조건이 (다)에서도 충족된다고 볼 수 있나요?"}, {"type": "반론", "text": "무엇이 ‘더 나은 선택’인지 설계자가 정하는 것 자체가 간섭 아닌가요?"}, {"type": "적용", "text": "청소년의 스마트폰 사용 시간을 줄이는 넛지를 설계한다면 어떻게 하겠어요?"}, {"type": "경험", "text": "본인이 모르는 사이에 설계된 선택을 하고 있었다고 깨달은 경험이 있나요?"}], "keyPoints": ["(나)는 제한된 합리성과 선택 설계의 불가피성을 근거로 넛지를 옹호함을 정리함", "(가)는 선택자 이익, (다)는 설계자 이익을 위한 유도(다크 패턴)라는 차이를 짚음", "투명성, 쉬운 거부, 선택자 이익 같은 정당화 조건을 제시함", "자율성 침해 비판(온정적 간섭주의)에 대한 대응을 포함함"], "keywords": ["합리 + 설계, 배치, 기본값, 불가피", "이익, 이로 + 회사, 기업, 설계자, 다크, 숨기, 해지", "투명, 공개, 알리 + 거부, 해지, 벗어, 선택권, 이익", "자율, 자유, 간섭, 온정 + 그러나, 하지만, 비판, 반론, 침해"], "school": "COMMON", "status": "published", "author": "", "reviewer": "", "reviewedAt": "", "reviewNote": ""}, {"id": "S-002", "track": "사회", "title": "작은 도시가 사라질 때", "topics": ["지역 소멸", "공간 불평등", "공공 서비스"], "subjects": ["통합사회1", "세계시민과 지리", "사회와 문화"], "leadSubject": "사회", "difficulty": 2, "passages": [{"label": "가", "source": "창작", "text": "인구 3만 명인 가상의 ○○군은 지난 10년 동안 초등학교 두 곳이 문을 닫았고, 분만이 가능한 산부인과가 사라졌다. 아이를 낳으려면 차로 한 시간 넘게 이웃 도시로 가야 한다. 젊은 부부들은 하나둘 도시로 떠났고, 남은 주민의 절반 가까이가 노인이다. 군청은 “사람이 줄어 시설을 줄이고, 시설이 줄어 사람이 떠나는 악순환”이라고 설명한다."}, {"label": "나", "source": "창작", "text": "한정된 예산은 효율적으로 써야 한다. 이용자가 적은 곳에 병원과 학교를 유지하는 비용으로 거점 도시의 시설을 키우고, 대신 교통을 개선해 주변 지역 주민이 쉽게 오가게 하는 편이 더 많은 사람에게 이익이 된다. 모든 마을에 모든 시설을 두겠다는 것은 듣기에는 좋지만 지속할 수 없는 약속이다."}, {"label": "다", "source": "창작", "text": "어디에 사느냐에 따라 아이를 낳을 수 있는지, 응급 상황에서 살 수 있는지가 달라진다면 그것은 단순한 불편이 아니라 기본권의 문제다. 국민은 거주 이전의 자유를 가지며, 그 자유에는 ‘떠나지 않을 자유’도 포함된다. 국가는 사람 수가 적다는 이유만으로 그곳에 사는 시민을 포기해서는 안 된다."}], "questions": ["제시문 (가)의 악순환이 일어나는 원인을 설명하고, (나)와 (다)의 해결 관점을 비교하시오.", "두 관점을 절충한 정책을 하나 제안하고, 그 정책의 한계를 함께 말하시오."], "followUps": [{"type": "관계", "text": "(나)의 ‘교통 개선’ 해법은 (다)가 말하는 응급 상황에서도 충분할까요?"}, {"type": "반론", "text": "지방에 계속 예산을 쓰면 도시 주민에게는 불공정하다는 주장에 어떻게 답하겠어요?"}, {"type": "적용", "text": "우리 지역에서 이런 문제가 나타나는 사례를 들어 설명해 보세요."}, {"type": "경험", "text": "사는 곳 때문에 기회가 달라진다고 느낀 경험이 있나요?"}], "keyPoints": ["인구 감소와 공공 서비스 축소가 서로를 강화하는 순환 구조를 설명함", "(나)는 효율성·거점화, (다)는 기본권·공간 정의 관점임을 구분함", "절충안(필수 서비스 최소 기준 보장, 순회 진료, 원격 의료 등)을 구체적으로 제시함", "제안의 한계(비용, 인력 확보, 실효성)를 스스로 짚음"], "keywords": ["인구, 떠나 + 서비스, 병원, 학교, 시설 + 악순환, 순환, 강화, 반복", "효율, 거점 + 기본권, 권리, 정의", "최소, 순회, 원격, 필수, 거점, 교통", "한계, 문제, 어려 + 비용, 인력, 실효, 예산"], "school": "COMMON", "status": "published", "author": "", "reviewer": "", "reviewedAt": "", "reviewNote": ""}, {"id": "S-003", "track": "사회", "title": "능력에 따른 보상은 공정한가", "topics": ["능력주의", "공정", "분배 정의"], "subjects": ["통합사회1", "윤리와 사상", "사회와 문화"], "leadSubject": "사회", "difficulty": 3, "passages": [{"label": "가", "source": "창작", "text": "노력해서 더 뛰어난 성과를 낸 사람이 더 큰 보상을 받는 것은 당연하다. 출신이나 연줄이 아니라 실력으로 평가받는 사회는 신분 사회보다 훨씬 공정하다. 능력에 따른 보상은 사람들에게 노력할 이유를 주고, 사회 전체의 생산성을 높인다."}, {"label": "나", "source": "창작", "text": "같은 반 민수와 서연은 둘 다 성실하다. 민수는 방과 후 학원 두 곳을 다니고, 서연은 동생을 돌보느라 집에서 혼자 공부한다. 시험 결과 민수가 더 높은 점수를 받았다. 사람들은 민수가 ‘더 노력했다’고 말한다. 하지만 서연이 동생을 재우고 책상에 앉는 밤 열한 시의 노력은 성적표 어디에도 기록되지 않는다."}, {"label": "다", "source": "창작", "text": "타고난 재능과 성장 환경은 누구도 스스로 선택하지 않은 것이다. 그렇다면 그 덕분에 얻은 이익을 오롯이 내 것이라고 주장하기는 어렵다. 다만 재능 있는 사람이 더 많이 갖는 불평등이 허용될 수 있는 경우가 있다. 그 불평등이 사회에서 가장 불리한 사람들에게도 이익이 되도록 짜여 있을 때다."}], "questions": ["제시문 (나)의 사례를 근거로 (가)의 주장이 가진 한계를 설명하시오.", "(다)의 관점을 적용해 대학 입시 제도를 개선하는 방안을 제시하고, 예상되는 반론에 답하시오."], "followUps": [{"type": "관계", "text": "(다)는 (가)의 능력에 따른 보상을 완전히 부정하는 것인가요?"}, {"type": "반론", "text": "환경을 고려해 점수를 조정하면 높은 점수를 받은 학생은 역차별을 받는 것 아닌가요?"}, {"type": "적용", "text": "기회균형 전형 같은 제도를 이 관점에서 어떻게 평가하겠어요?"}, {"type": "경험", "text": "결과만으로 평가받아 억울했거나, 반대로 운이 좋았다고 느낀 경험이 있나요?"}], "keyPoints": ["(가)는 능력주의의 장점(공정성, 동기 부여)을 주장함을 정리함", "(나)에서 ‘능력’과 ‘노력’ 자체가 환경의 영향을 받는다는 점을 짚음", "(다)는 운의 중립화와 최소 수혜자 이익 조건을 제시함을 정확히 이해함", "개선안에 대한 역차별 반론에 원칙과 근거를 들어 대응함"], "keywords": ["능력 + 공정, 동기, 노력할", "환경, 학원, 가정, 여건, 배경 + 노력, 능력", "타고난, 재능, 환경, 우연, 행운 + 최소 수혜, 가장 불리, 불리한, 어려운, 약자", "역차별, 반론, 불공정 + 원칙, 근거, 때문, 그러나, 하지만"], "school": "COMMON", "status": "published", "author": "", "reviewer": "", "reviewedAt": "", "reviewNote": ""}, {"id": "S-004", "track": "사회", "title": "앱으로 일하는 사람은 노동자인가", "topics": ["플랫폼 노동", "노동권", "기술 변화"], "subjects": ["통합사회2", "법과 사회", "경제"], "leadSubject": "사회", "difficulty": 2, "passages": [{"label": "가", "source": "창작", "text": "배달 기사 준호 씨는 출근 시간도, 상사도 없다. 앱을 켜면 일이 시작되고 끄면 끝난다. 그런데 앱은 그가 주문을 몇 번 거절했는지, 배달이 몇 분 늦었는지를 모두 기록한다. 평점이 떨어지면 좋은 주문이 덜 들어온다. 준호 씨는 “사람 사장은 없는데, 앱이 사장보다 더 꼼꼼하게 나를 지켜본다”고 말한다."}, {"label": "나", "source": "창작", "text": "노동법은 회사에 고용되어 지시를 받으며 일하는 사람을 보호하기 위해 만들어졌다. 정해진 시간과 장소에서, 사용자의 지휘·감독 아래 일하는 사람이 노동자다. 스스로 일할 시간과 양을 정하는 사람은 개인 사업자에 가깝고, 그만큼 자유와 책임을 함께 진다."}, {"label": "다", "source": "창작", "text": "일하는 방식이 바뀌면 보호의 기준도 바뀌어야 한다. 중요한 것은 계약서의 이름이 아니라 실제로 누가 일의 조건을 정하고, 누가 그 일에 경제적으로 기대어 사는가이다. 일하는 사람이 협상력을 갖지 못한 채 위험과 비용만 떠안는 구조라면, 사회는 그를 보호할 새로운 방법을 찾아야 한다."}], "questions": ["제시문 (가)의 준호 씨를 (나)와 (다)의 기준으로 각각 판단하시오.", "플랫폼 노동자를 보호하면서도 일하는 방식의 자유를 살리는 제도를 제안하시오."], "followUps": [{"type": "관계", "text": "(가)의 ‘평점’은 (나)가 말하는 지휘·감독에 해당한다고 볼 수 있나요?"}, {"type": "반론", "text": "보호를 강화하면 플랫폼 기업이 일자리를 줄이거나 수수료를 올리지 않을까요?"}, {"type": "적용", "text": "인공지능이 업무를 배분하는 일이 늘어나면 어떤 직업에서 비슷한 문제가 생길까요?"}, {"type": "경험", "text": "아르바이트나 봉사 활동에서 공정하지 않다고 느낀 일의 조건이 있었나요?"}], "keyPoints": ["(나)는 전통적 사용종속성 기준, (다)는 실질적 종속·경제적 의존 기준임을 구분함", "(가)에서 알고리즘 평가가 사실상의 통제로 작동함을 짚음", "보호 수단(산재·고용 보험 적용, 알고리즘 투명성, 단체 협상)을 구체적으로 제시함", "보호 강화의 부작용(비용 전가, 일자리 감소)을 함께 고려함"], "keywords": ["지휘, 감독, 지시, 종속 + 경제적, 의존, 기대, 실질, 협상", "알고리즘, 앱, 평점 + 통제, 지시, 감독, 관리, 불이익", "보험, 산재, 투명, 협상, 단체, 최저", "부작용, 비용, 일자리, 부담, 가격 + 그러나, 하지만, 다만, 우려, 한계, 문제"], "school": "COMMON", "status": "published", "author": "", "reviewer": "", "reviewedAt": "", "reviewNote": ""}, {"id": "S-005", "track": "사회", "title": "다수결로 정하면 민주적인가", "topics": ["다수결", "소수자 보호", "숙의 민주주의"], "subjects": ["통합사회2", "정치", "법과 사회"], "leadSubject": "사회", "difficulty": 2, "passages": [{"label": "가", "source": "창작", "text": "어느 고등학교 학생회는 축제 예산 사용처를 전교생 투표로 정했다. 60%가 유명 가수 초청을, 40%가 동아리 발표 무대 확대를 원했다. 결과에 따라 가수 초청이 결정되자, 발표를 준비하던 동아리 학생들은 무대 시간이 절반으로 줄었다. 한 학생은 “투표는 공정했지만, 우리 목소리는 처음부터 질 수밖에 없었다”고 말했다."}, {"label": "나", "source": "창작", "text": "다수결은 모든 구성원에게 한 표씩 같은 무게를 주는, 가장 평등한 결정 방법이다. 결정에 반대한 사람도 절차가 공정했다면 결과를 받아들여야 한다. 그래야 공동체가 결정을 내리고 앞으로 나아갈 수 있다. 소수의 반대 때문에 아무것도 결정하지 못하는 것이야말로 다수에 대한 불공정이다."}, {"label": "다", "source": "창작", "text": "민주주의는 숫자를 세는 일에서 끝나지 않는다. 투표 전에 충분히 듣고, 이유를 주고받으며, 서로의 생각이 바뀔 기회를 갖는 과정이 있어야 한다. 또한 다수결로도 침해할 수 없는 영역, 곧 소수의 기본적인 권리를 정해 두어야 한다. 그렇지 않으면 다수의 결정은 다수의 지배로 바뀔 수 있다."}], "questions": ["제시문 (가)의 결정 과정을 (나)와 (다)의 관점에서 각각 평가하시오.", "(가)의 학생회가 다음 해 같은 결정을 내린다면 어떤 절차를 설계할지 제안하시오."], "followUps": [{"type": "관계", "text": "(다)의 ‘침해할 수 없는 영역’에 (가)의 동아리 무대 시간이 포함된다고 볼 수 있나요?"}, {"type": "반론", "text": "토론을 길게 하면 목소리 큰 사람이 결정을 좌우하는 문제는 없을까요?"}, {"type": "적용", "text": "학급 회의에서 의견이 크게 갈릴 때 쓸 수 있는 결정 방법을 제안해 보세요."}, {"type": "경험", "text": "다수결 결과에 따랐지만 납득하기 어려웠던 경험이 있나요?"}], "keyPoints": ["(나)는 절차적 평등과 결정 가능성, (다)는 숙의와 소수자 권리 보호를 강조함을 정리함", "(가)는 절차상 문제가 없어도 고정된 소수가 계속 지는 구조가 생길 수 있음을 짚음", "숙의 단계, 예산 일부 보장, 선호 강도 반영 등 구체적 절차를 제안함", "다수 의사 존중과 소수 보호 사이의 균형을 논리적으로 설명함"], "keywords": ["평등, 한 표, 절차 + 숙의, 토론, 듣, 소수", "소수, 동아리 + 계속, 반복, 고정, 항상, 매번, 구조", "토론, 숙의, 설명, 공청, 듣 + 보장, 일부, 배분, 나누, 선호, 순위, 비율", "다수 + 소수 + 균형, 조화, 함께, 동시에, 존중"], "school": "COMMON", "status": "published", "author": "", "reviewer": "", "reviewedAt": "", "reviewNote": ""}]</script>
+<script id="exams" type="application/json">[]</script>
+<script>/**
+ * Seal: the only cryptography used by the student app and the teacher page (Web Crypto, no libraries).
+ *
+ * seal/open  - encrypt to a recipient's ECDH P-256 public key, so the school sheet stores ciphertext only.
+ *              Layout: version(1) | ephemeral public key(65, raw) | iv(12) | AES-256-GCM ciphertext+tag.
+ *              Key: ECDH shared secret -> HKDF-SHA-256 (info binds both public keys) -> AES-256-GCM.
+ *              `context` (for example the mailbox id) is authenticated, so a blob cannot be replayed elsewhere.
+ * vault*     - the teacher's local file. The data is encrypted with a random data key; the file carries that
+ *              key wrapped by the password (PBKDF2-SHA-256 -> AES-256-GCM) and, optionally, wrapped a second
+ *              time by a random recovery key that is kept somewhere else (the teacher's Google Drive).
+ *              Either the password or the recovery key opens the file; neither is stored in it.
+ * lock/unlock - the earlier single-password file format; still read so old files can be opened.
+ *
+ * Runs in browsers and in Node 19+ (tests). Inlined into the HTML pages by build.py.
+ */
+(function (g) {
+  const subtle = g.crypto.subtle;
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  const VERSION = 1;
+  const PUB_LEN = 65;
+  const IV_LEN = 12;
+  const PBKDF2_ITERATIONS = 600000;
+  const CURVE = { name: 'ECDH', namedCurve: 'P-256' };
+
+  function b64u(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function unb64u(text) {
+    if (typeof text !== 'string' || !/^[A-Za-z0-9_-]*$/.test(text)) throw new Error('bad base64url');
+    const s = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+
+  function concat(...parts) {
+    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out;
+  }
+
+  const random = (n) => g.crypto.getRandomValues(new Uint8Array(n));
+
+  /** New key pair. publicKey is base64url (87 chars, short enough for a link); privateJwk stays with its owner. */
+  async function generateKeyPair() {
+    const pair = await subtle.generateKey(CURVE, true, ['deriveBits']);
+    return {
+      publicKey: b64u(new Uint8Array(await subtle.exportKey('raw', pair.publicKey))),
+      privateJwk: await subtle.exportKey('jwk', pair.privateKey),
+    };
+  }
+
+  function importPublic(publicKey) {
+    const raw = unb64u(publicKey);
+    if (raw.length !== PUB_LEN || raw[0] !== 4) throw new Error('bad public key');
+    return subtle.importKey('raw', raw, CURVE, false, []).then((key) => ({ key, raw }));
+  }
+
+  async function aesKey(privateKey, publicKey, ephemeralRaw, recipientRaw, usage) {
+    const secret = await subtle.deriveBits({ name: 'ECDH', public: publicKey }, privateKey, 256);
+    const hkdf = await subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
+    return subtle.deriveKey(
+      { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: concat(enc.encode('interview-seal-v1'), ephemeralRaw, recipientRaw) },
+      hkdf, { name: 'AES-GCM', length: 256 }, false, [usage]);
+  }
+
+  /** Encrypt a JSON-serialisable value to `recipientPublicKey`. Returns base64url text. */
+  async function seal(recipientPublicKey, value, context) {
+    const recipient = await importPublic(recipientPublicKey);
+    const eph = await subtle.generateKey(CURVE, true, ['deriveBits']);
+    const ephRaw = new Uint8Array(await subtle.exportKey('raw', eph.publicKey));
+    const key = await aesKey(eph.privateKey, recipient.key, ephRaw, recipient.raw, 'encrypt');
+    const iv = random(IV_LEN);
+    const ct = new Uint8Array(await subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: enc.encode(String(context || '')) }, key, enc.encode(JSON.stringify(value))));
+    return b64u(concat(new Uint8Array([VERSION]), ephRaw, iv, ct));
+  }
+
+  /** Decrypt what seal() produced. Throws when the key, the context or the data does not match. */
+  async function open(privateJwk, sealed, context) {
+    const bytes = unb64u(sealed);
+    if (bytes.length < 1 + PUB_LEN + IV_LEN + 16 || bytes[0] !== VERSION) throw new Error('bad sealed data');
+    const ephRaw = bytes.slice(1, 1 + PUB_LEN);
+    const iv = bytes.slice(1 + PUB_LEN, 1 + PUB_LEN + IV_LEN);
+    const priv = await subtle.importKey('jwk', privateJwk, CURVE, false, ['deriveBits']);
+    const eph = await subtle.importKey('raw', ephRaw, CURVE, false, []);
+    const recipientRaw = concat(new Uint8Array([4]), unb64u(privateJwk.x), unb64u(privateJwk.y));
+    const key = await aesKey(priv, eph, ephRaw, recipientRaw, 'decrypt');
+    const plain = await subtle.decrypt(
+      { name: 'AES-GCM', iv, additionalData: enc.encode(String(context || '')) }, key, bytes.slice(1 + PUB_LEN + IV_LEN));
+    return JSON.parse(dec.decode(plain));
+  }
+
+  async function passwordKey(password, salt, iterations, usage) {
+    const base = await subtle.importKey('raw', enc.encode(String(password)), 'PBKDF2', false, ['deriveKey']);
+    return subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, base,
+      { name: 'AES-GCM', length: 256 }, false, [usage]);
+  }
+
+  /** Encrypt a JSON-serialisable value with a password. Returns a plain object to save as a file. */
+  async function lock(password, value, iterations) {
+    const iter = iterations || PBKDF2_ITERATIONS;
+    const salt = random(16);
+    const iv = random(IV_LEN);
+    const key = await passwordKey(password, salt, iter, 'encrypt');
+    const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(value))));
+    return { format: 'interview-locked-v1', kdf: 'PBKDF2-SHA-256', iterations: iter, salt: b64u(salt), iv: b64u(iv), data: b64u(ct) };
+  }
+
+  /** Decrypt what lock() produced. Throws on a wrong password or a changed file. */
+  async function unlock(password, file) {
+    if (!file || file.format !== 'interview-locked-v1' || !(file.iterations >= 100000)) throw new Error('bad locked file');
+    const key = await passwordKey(password, unb64u(file.salt), file.iterations, 'decrypt');
+    const plain = await subtle.decrypt({ name: 'AES-GCM', iv: unb64u(file.iv) }, key, unb64u(file.data));
+    return JSON.parse(dec.decode(plain));
+  }
+
+  /* ---- vault: data key wrapped by the password and, optionally, by a recovery key ---- */
+  const VAULT = 'interview-vault-v2';
+  const vaultAad = enc.encode(VAULT);
+  const aes = (raw, usage) => subtle.importKey('raw', raw, 'AES-GCM', false, [usage]);
+
+  async function wrap(kek, dk) {
+    const iv = random(IV_LEN);
+    const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: vaultAad }, kek, dk));
+    return { iv: b64u(iv), key: b64u(ct) };
+  }
+
+  async function unwrap(kek, w) {
+    return new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: unb64u(w.iv), additionalData: vaultAad }, kek, unb64u(w.key)));
+  }
+
+  /** New vault state for a new file. Keep the returned object in memory while the file is open. */
+  async function vaultCreate(password, iterations) {
+    const vault = { dk: random(32), pass: null, recovery: null };
+    await vaultSetPassword(vault, password, iterations);
+    return vault;
+  }
+
+  /** Set or change the password. The data key stays the same, so a stored recovery key keeps working. */
+  async function vaultSetPassword(vault, password, iterations) {
+    const iter = iterations || PBKDF2_ITERATIONS;
+    const salt = random(16);
+    const w = await wrap(await passwordKey(password, salt, iter, 'encrypt'), vault.dk);
+    vault.pass = { iterations: iter, salt: b64u(salt), iv: w.iv, key: w.key };
+  }
+
+  /**
+   * Turn recovery on (or replace it). Returns { id, key }: store that pair away from the file.
+   * `info` is saved readable in the file so recovery can find the key again (for example the OAuth client id).
+   */
+  async function vaultAddRecovery(vault, info) {
+    const rk = random(32);
+    const w = await wrap(await aes(rk, 'encrypt'), vault.dk);
+    const id = randomId(12);
+    vault.recovery = { ...(info || {}), id, iv: w.iv, key: w.key };
+    return { id, key: b64u(rk) };
+  }
+
+  function vaultRemoveRecovery(vault) { vault.recovery = null; }
+
+  /** Encrypt a JSON-serialisable value into a plain object to save as the file. */
+  async function vaultSeal(vault, value) {
+    if (!vault || !vault.pass) throw new Error('vault has no password');
+    const iv = random(IV_LEN);
+    const ct = new Uint8Array(await subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: vaultAad }, await aes(vault.dk, 'encrypt'), enc.encode(JSON.stringify(value))));
+    const file = { format: VAULT, kdf: 'PBKDF2-SHA-256', pass: vault.pass, iv: b64u(iv), data: b64u(ct) };
+    if (vault.recovery) file.recovery = vault.recovery;
+    return file;
+  }
+
+  async function vaultData(file, dk) {
+    const plain = await subtle.decrypt(
+      { name: 'AES-GCM', iv: unb64u(file.iv), additionalData: vaultAad }, await aes(dk, 'decrypt'), unb64u(file.data));
+    return JSON.parse(dec.decode(plain));
+  }
+
+  /** Open with the password. Returns { value, vault }. Also reads the older single-password format. */
+  async function vaultOpen(password, file) {
+    if (file && file.format === 'interview-locked-v1') {
+      const value = await unlock(password, file);
+      return { value, vault: await vaultCreate(password) }; // re-keyed; the next save writes the new format
+    }
+    if (!file || file.format !== VAULT || !file.pass || !(file.pass.iterations >= 100000)) throw new Error('bad locked file');
+    const kek = await passwordKey(password, unb64u(file.pass.salt), file.pass.iterations, 'decrypt');
+    const dk = await unwrap(kek, file.pass);
+    return { value: await vaultData(file, dk), vault: { dk, pass: file.pass, recovery: file.recovery || null } };
+  }
+
+  /** Open with the recovery key. The returned vault has no password: call vaultSetPassword before sealing. */
+  async function vaultOpenWithRecovery(recoveryKey, file) {
+    if (!file || file.format !== VAULT || !file.recovery) throw new Error('no recovery in this file');
+    const rk = unb64u(recoveryKey);
+    if (rk.length !== 32) throw new Error('bad recovery key');
+    const dk = await unwrap(await aes(rk, 'decrypt'), file.recovery);
+    return { value: await vaultData(file, dk), vault: { dk, pass: null, recovery: file.recovery } };
+  }
+
+  /** Random id from an alphabet without look-alike characters (no 0 O 1 I L). */
+  function randomId(length) {
+    const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 31 symbols
+    let out = '';
+    while (out.length < length) {
+      for (const b of random(length * 2)) {
+        if (b < 248 && out.length < length) out += alphabet[b % 31]; // 248 = 31 * 8, so no modulo bias
+      }
+    }
+    return out;
+  }
+
+  g.Seal = {
+    generateKeyPair, seal, open, lock, unlock, randomId, PBKDF2_ITERATIONS,
+    vaultCreate, vaultSetPassword, vaultAddRecovery, vaultRemoveRecovery, vaultSeal, vaultOpen, vaultOpenWithRecovery,
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>/*
+ * Answer self-check for the student app. No AI and no network: it only looks for words and
+ * their presence in the student's own text, so it can say "this element seems to be missing"
+ * but never whether the reasoning is right. Results are advice, not a score.
+ *
+ * Keyword line syntax (one line per key point, written by the question's author):
+ *   "기억, 심리 + 몸, 신체"   -> ("기억" or "심리") and ("몸" or "신체")
+ * Spaces and letter case are ignored on both sides.
+ */
+(function (g) {
+  'use strict';
+  const squash = (t) => String(t || '').toLowerCase().replace(/\s+/g, '');
+
+  function parseKeywords(line) {
+    return String(line || '').split('+')
+      .map((grp) => grp.split(',').map(squash).filter(Boolean))
+      .filter((alts) => alts.length);
+  }
+
+  /** true when every "+" group has at least one of its words in the text. An empty line is never true. */
+  function hasKeywords(text, line) {
+    const t = squash(text), groups = parseKeywords(line);
+    return groups.length > 0 && groups.every((alts) => alts.some((a) => t.includes(a)));
+  }
+
+  const CLAIM = ['생각합니다', '생각한다', '생각해요', '고생각', '봅니다', '본다', '입장', '판단', '주장', '결론', '답하겠', '말씀드리'];
+  const REASON = ['때문', '므로', '따라서', '그래서', '근거', '왜냐하면', '이유', '에따르면', '로인해', '덕분', '탓에'];
+  const COUNTER = ['그러나', '하지만', '반면', '물론', '한계', '반론', '그럼에도', '다만', '비판', '단점', '문제점', '우려'];
+  const MIN_LENGTH = 200;
+  const any = (t, words) => words.some((w) => t.includes(w));
+
+  function mentions(t, label) {
+    const l = squash(label).replace(/[^가-힣a-z0-9]/g, '');
+    if (!l) return true;
+    return new RegExp('[(\\[<〈]' + l + '[)\\]>〉]|제시문(?:[가나다라](?:와|과|,|·|및|랑|하고)?)*' + l).test(t);
+  }
+
+  /** Opening of the answer: the first two sentences, or the first 120 characters when there is no punctuation (dictation). */
+  function opening(text) {
+    const parts = String(text || '').split(/(?<=[.!?。])\s*|\n+/).filter((x) => x.trim());
+    return parts.length > 2 ? parts.slice(0, 2).join(' ') : String(text || '').slice(0, 160);
+  }
+
+  /**
+   * Returns { format: [{label, ok, tip}], points: [{label, ok}], unchecked }.
+   * `unchecked` counts key points that have no keyword line and therefore could not be checked.
+   */
+  function checkAnswer(text, set) {
+    const t = squash(text), s = set || {};
+    const labels = (s.passages || []).map((p) => p && p.label).filter(Boolean);
+    const missing = labels.filter((l) => !mentions(t, l));
+    const format = [
+      { label: `답변 분량이 충분한가요? (지금 ${t.length}자)`, ok: t.length >= MIN_LENGTH,
+        tip: `띄어쓰기를 빼고 ${MIN_LENGTH}자 이상을 권합니다.` },
+      { label: '첫머리에서 내 입장이나 결론을 밝혔나요?', ok: any(squash(opening(text)), CLAIM),
+        tip: '처음 한두 문장에 “저는 ~라고 생각합니다”처럼 결론을 먼저 말해 보세요.' },
+      { label: '제시문을 모두 짚었나요?', ok: missing.length === 0,
+        tip: missing.length ? `${missing.map((l) => `(${l})`).join(', ')}가 보이지 않습니다. “제시문 (가)”처럼 적어야 찾을 수 있습니다.` : '' },
+      { label: '근거를 잇는 표현이 있나요?', ok: any(t, REASON),
+        tip: '“~ 때문에”, “따라서”처럼 주장과 근거를 이어 보세요.' },
+      { label: '반론이나 한계를 다뤘나요?', ok: any(t, COUNTER),
+        tip: '“그러나”, “다만 ~라는 한계가 있습니다”처럼 다른 쪽도 짚어 보세요.' },
+    ];
+    const kws = Array.isArray(s.keywords) ? s.keywords : [];
+    const points = [];
+    let unchecked = 0;
+    (s.keyPoints || []).forEach((label, i) => {
+      if (parseKeywords(kws[i]).length) points.push({ label, ok: hasKeywords(text, kws[i]) });
+      else unchecked++;
+    });
+    return { format, points, unchecked };
+  }
+
+  g.AnswerCheck = { parseKeywords, hasKeywords, checkAnswer, MIN_LENGTH };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const PRESETS=[
+  {id:'snu',name:'서울대 일반전형 인문 (준비 30분 · 답변 15분)',prep:30,ans:15},
+  {id:'ku',name:'고려대 계열적합 (준비 21분 · 답변 7분)',prep:21,ans:7},
+  {id:'short',name:'짧은 연습 (준비 8분 · 답변 5분)',prep:8,ans:5},
+  {id:'custom',name:'직접 설정',prep:20,ans:10}];
+const RUBRIC=[
+  {k:'understand',n:'제시문 이해',lo:'제시문 내용을 잘못 이해함',hi:'각 제시문의 핵심 주장과 전제를 정확히 짚음'},
+  {k:'logic',n:'논리 구조',lo:'주장과 근거가 연결되지 않음',hi:'결론-근거-예시가 일관되게 이어짐'},
+  {k:'evidence',n:'근거 활용',lo:'근거 없이 의견만 말함',hi:'제시문과 교과 지식을 근거로 적절히 끌어옴'},
+  {k:'critical',n:'비판적 사고',lo:'한쪽 관점만 반복함',hi:'한계·반론을 스스로 짚고 보완함'},
+  {k:'delivery',n:'전달력',lo:'말이 길고 핵심이 흐려짐',hi:'두괄식으로 간결하고 분명하게 말함'}];
+const FUTYPE={'관계':'제시문 관계','반론':'반론','적용':'적용','경험':'경험 연결'};
+
+let BANK=[];
+try{BANK=JSON.parse($('#bank').textContent)}catch(e){BANK=[]}
+const published=()=>BANK.filter(s=>(s.status||'published')==='published');
+
+let st={track:'전체',q:'',taskOnly:true,preset:store.get('preset','snu'),custom:store.get('custom',{prep:20,ans:10})};
+let run=null; // current practice
+
+/* ---------- views ---------- */
+function show(v){
+  for(const id of ['home','exams','prac','review','history'])$('#v-'+id).hidden=id!==v;
+  $$('.tab').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===v)));
+  if(v==='home')renderList();
+  if(v==='history'){markFeedbackSeen();renderHistory()}
+  if(v==='exams'){renderExamFilters();renderExams()}
+  window.scrollTo(0,0);
+}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  if(run&&run.phase!=='review'&&!$('#v-prac').hidden){if(!confirmLeave())return;stopTimer();srHalt();run=null}
+  show(b.dataset.go)}));
+function confirmLeave(){ // no window.confirm in sandbox: two-step click
+  const b=$('#banner');
+  if(b.dataset.leave==='1'){b.dataset.leave='';return true}
+  b.hidden=false;b.dataset.leave='1';b.textContent='연습이 진행 중입니다. 나가려면 탭을 한 번 더 누르세요.';
+  setTimeout(()=>{b.dataset.leave='';},4000);return false;
+}
+
+/* ---------- home ---------- */
+function times(){
+  const p=PRESETS.find(x=>x.id===st.preset)||PRESETS[0];
+  return p.id==='custom'?{prep:+st.custom.prep||20,ans:+st.custom.ans||10}:{prep:p.prep,ans:p.ans};
+}
+$('#preset').innerHTML=PRESETS.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+$('#preset').value=st.preset;
+const syncCustom=()=>{$('#custom').classList.toggle('on',st.preset==='custom');$('#cPrep').value=st.custom.prep;$('#cAns').value=st.custom.ans};
+syncCustom();
+$('#preset').addEventListener('change',e=>{st.preset=e.target.value;store.set('preset',st.preset);syncCustom()});
+for(const id of ['cPrep','cAns'])$('#'+id).addEventListener('change',()=>{
+  st.custom={prep:Math.min(90,Math.max(1,+$('#cPrep').value||1)),ans:Math.min(60,Math.max(1,+$('#cAns').value||1))};
+  store.set('custom',st.custom);syncCustom()});
+
+function renderChips(){
+  const tracks=['전체',...new Set(published().map(s=>s.track))];
+  $('#trackChips').innerHTML=tracks.map(t=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${t===st.track}">${esc(t)}</button>`).join('');
+}
+$('#trackChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.track=b.dataset.t;renderChips();renderList()});
+$('#q').addEventListener('input',e=>{st.q=e.target.value.trim();renderList()});
+
+function filtered(){
+  const q=st.q.toLowerCase();
+  return published().filter(s=>(st.track==='전체'||s.track===st.track)&&(!taskOnly()||task.sets.includes(s.id))&&
+    (!q||[s.title,...s.topics,...s.subjects].join(' ').toLowerCase().includes(q)));
+}
+function renderList(){
+  renderTask();
+  const hist=store.get('history',[]),td=task?taskDone():new Set();
+  const cnt={};hist.forEach(h=>cnt[h.id]=(cnt[h.id]||0)+1);
+  const L=filtered();
+  $('#list').innerHTML=L.length?L.map(s=>`
+    <button class="card" data-id="${esc(s.id)}">
+      <span class="meta"><span class="tag">${esc(s.track)}</span><span class="tag">${'●'.repeat(s.difficulty)}${'○'.repeat(3-s.difficulty)}</span>${cnt[s.id]?`<span class="done">${cnt[s.id]}회 연습</span>`:''}${td.has(s.id)?'<span class="done">· 과제 완료</span>':''}</span>
+      <span class="t">${esc(s.title)}</span>
+      <span class="meta">${s.topics.map(t=>'#'+esc(t)).join(' ')}</span>
+      <span class="small mute">연계: ${s.subjects.map(esc).join(', ')}</span>
+    </button>`).join(''):`<div class="empty">조건에 맞는 문항이 없습니다.</div>`;
+}
+$('#list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)start(c.dataset.id)});
+$('#rand').addEventListener('click',()=>{
+  const L=filtered();if(!L.length)return;
+  const hist=store.get('history',[]);const seen=new Set(hist.map(h=>h.id));
+  const fresh=L.filter(s=>!seen.has(s.id));const pool=fresh.length?fresh:L;
+  start(pool[Math.floor(Math.random()*pool.length)].id)});
+
+/* ---------- practice ---------- */
+let tick=null;
+function start(id,exam){ // exam: practise under that past exam's time limits
+  const set=BANK.find(s=>s.id===id);if(!set)return;
+  const t=(exam&&examTimes(exam))||times();
+  run={set,examId:exam?exam.id:'',phase:'prep',prep:t.prep*60,ans:t.ans*60,left:t.prep*60,end:Date.now()+t.prep*60e3,paused:false,fuShown:0,started:new Date().toISOString(),usedPrep:0,usedAns:0};
+  $('#sheet').innerHTML=`
+    <div class="head"><b>${esc(set.title)}</b><span class="small mute">${esc(set.track)}계열 · 연계 ${set.subjects.map(esc).join(', ')}${exam?` · ${esc(examName(exam))} 기출 형식 (준비 ${t.prep}분 · 답변 ${t.ans}분)`:''}</span></div>
+    ${set.passages.map(p=>`<div class="psg"><span class="lb">(${esc(p.label)})</span><p>${esc(p.text)}</p></div>`).join('')}
+    <ol class="qs">${set.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>`;
+  $('#memo').value=store.get('memo:'+id,'');$('#memo').readOnly=false;
+  $('#fuList').innerHTML='';$('#fuBox').hidden=true;$('#banner').hidden=true;
+  $('#ansText').value='';$('#sttLive').textContent='';$('#sttMsg').textContent='';$('#sttNote').hidden=true;
+  setPhaseUI();show('prac');startTimer();
+}
+$('#memo').addEventListener('input',()=>{if(run)store.set('memo:'+run.set.id,$('#memo').value)});
+const C=2*Math.PI*62;$('#arc').style.strokeDasharray=C;
+function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function draw(){
+  if(!run)return;
+  const total=run.phase==='prep'?run.prep:run.ans;
+  const left=run.paused?run.left:(run.end-Date.now())/1000;
+  $('#tt').textContent=fmt(left);
+  $('#arc').style.strokeDashoffset=C*(1-Math.max(0,left)/total);
+  $('#clock').classList.toggle('warn',left<=60);
+  if(left<=0&&!run.paused){
+    if(run.phase==='prep'){toAnswer(true)}else{finish(true)}
+  }
+}
+function startTimer(){stopTimer();draw();tick=setInterval(draw,250)}
+function stopTimer(){clearInterval(tick);tick=null}
+function setPhaseUI(){
+  const p=run.phase==='prep';
+  $('#phaseLbl').textContent=p?'1단계':'2단계';
+  $('#pname').textContent=p?'준비 시간':'답변 시간';
+  $('#next').textContent=p?'답변 시작':'답변 끝내기';
+  $('#pause').textContent='일시정지';
+  $('#fuBox').hidden=p;$('#ansBox').hidden=p;
+  $('#fuBtn').disabled=run.fuShown>=run.set.followUps.length;
+}
+$('#pause').addEventListener('click',()=>{
+  if(!run)return;
+  if(run.paused){run.paused=false;run.end=Date.now()+run.left*1000;$('#pause').textContent='일시정지';if(srWant)srStart()}
+  else{run.left=(run.end-Date.now())/1000;run.paused=true;$('#pause').textContent='다시 시작';srHalt()}
+  draw()});
+$('#next').addEventListener('click',()=>{if(!run)return;run.phase==='prep'?toAnswer(false):finish(false)});
+function elapsed(){const total=run.phase==='prep'?run.prep:run.ans;const left=run.paused?run.left:(run.end-Date.now())/1000;return Math.round(total-Math.max(0,left))}
+function toAnswer(auto){
+  run.usedPrep=elapsed();
+  run.phase='ans';run.paused=false;run.end=Date.now()+run.ans*1000;run.left=run.ans;
+  $('#memo').readOnly=true;
+  const b=$('#banner');b.hidden=false;b.textContent=auto?'준비 시간이 끝났습니다. 논제 1부터 소리 내어 답하세요.':'답변을 시작하세요. 결론부터 말하면 좋습니다.';
+  setPhaseUI();startTimer();
+  srWant=!!SR&&store.get('sttOn',false)&&store.get('sttOk',false);srFail=0;sttUI();if(srWant)srStart();
+}
+$('#fuBtn').addEventListener('click',()=>{
+  if(!run||run.fuShown>=run.set.followUps.length)return;
+  const f=run.set.followUps[run.fuShown++];
+  $('#fuList').insertAdjacentHTML('beforeend',`<div class="fu"><small>${esc(FUTYPE[f.type]||f.type)}</small>${esc(f.text)}</div>`);
+  $('#fuBtn').disabled=run.fuShown>=run.set.followUps.length;
+  if($('#fuBtn').disabled)$('#fuBtn').textContent='꼬리질문을 모두 받았습니다';
+});
+function finish(auto){
+  run.usedAns=elapsed();stopTimer();run.phase='review';srHalt();
+  $('#revAns').value=$('#ansText').value.trim();
+  run.scores={};
+  $('#revTitle').textContent=`${run.set.title} · 준비 ${fmt(run.usedPrep)} · 답변 ${fmt(run.usedAns)}${auto?' (시간 종료)':''}`;
+  $('#rub').innerHTML=RUBRIC.map(r=>`
+    <div class="ritem" data-k="${r.k}">
+      <div class="q"><b>${esc(r.n)}</b><span class="small mute" data-sel>선택 안 함</span></div>
+      <div class="lv">${[1,2,3,4].map(n=>`<button aria-pressed="false" data-n="${n}" aria-label="${esc(r.n)} ${n}점">${n}</button>`).join('')}</div>
+      <div class="hint">1: ${esc(r.lo)} · 4: ${esc(r.hi)}</div>
+    </div>`).join('');
+  $('#kp').innerHTML=run.set.keyPoints.map((k,i)=>`<label><input type="checkbox" data-i="${i}"><span>${esc(k)}</span></label>`).join('');
+  $('#chkOut').innerHTML='';
+  $('#reflect').value='';$('#score').textContent='–';$('#save').disabled=true;$('#save').textContent='기록 저장';
+  show('review');
+}
+$('#rub').addEventListener('click',e=>{
+  const b=e.target.closest('.lv button');if(!b)return;
+  const it=b.closest('.ritem');run.scores[it.dataset.k]=+b.dataset.n;
+  it.querySelectorAll('.lv button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  it.querySelector('[data-sel]').textContent=b.dataset.n+'점';
+  const vals=Object.values(run.scores);
+  $('#score').textContent=vals.reduce((a,c)=>a+c,0)+'/20';
+  $('#save').disabled=vals.length<RUBRIC.length;
+});
+$('#save').addEventListener('click',()=>{
+  if(!run)return;
+  const kp=$$('#kp input').map(i=>i.checked);
+  const rec={id:run.set.id,title:run.set.title,track:run.set.track,date:run.started,prep:run.usedPrep,ans:run.usedAns,
+    scores:run.scores,total:Object.values(run.scores).reduce((a,c)=>a+c,0),kp:kp.filter(Boolean).length,kpTotal:kp.length,
+    followUps:run.fuShown,memo:$('#memo').value,reflect:$('#reflect').value.trim()};
+  if(run.examId)rec.examId=run.examId;
+  const answer=$('#revAns').value.trim().slice(0,8000);if(answer)rec.answer=answer;
+  const h=store.get('history',[]);h.unshift(rec);
+  let keep=h.slice(0,200),saved; // storage full: drop the oldest records until it fits
+  while(!(saved=store.set('history',keep))&&keep.length>1)keep.pop();
+  if(!saved){$('#save').textContent='저장하지 못했습니다 · 다시 시도';return} // nothing was written; keep the review open
+  run=null;show('history');
+});
+
+/* ---------- history ---------- */
+function renderHistory(){
+  renderFeedback();
+  const h=store.get('history',[]);
+  $('#histSum').textContent=h.length?`총 ${h.length}회 연습 · 평균 ${(h.reduce((a,c)=>a+c.total,0)/h.length).toFixed(1)}점 / 20점`:'아직 저장된 기록이 없습니다. 문제를 하나 골라 연습해 보세요.';
+  if(h.length>=2){
+    const avg=RUBRIC.map(r=>({n:r.n,v:h.reduce((a,c)=>a+(c.scores[r.k]||0),0)/h.length}));
+    const low=[...avg].sort((a,b)=>a.v-b.v)[0];
+    $('#weak').hidden=false;
+    $('#weak').innerHTML=`<h3>영역별 평균</h3>`+avg.map(a=>`<div class="row" style="justify-content:space-between"><span>${esc(a.n)}</span><span class="small">${a.v.toFixed(1)} / 4</span></div><div class="bar"><i style="width:${a.v/4*100}%"></i></div>`).join('')+
+      `<p class="small" style="margin:12px 0 0">가장 낮은 영역은 <b>${esc(low.n)}</b>입니다. 다음 연습에서 이 부분을 먼저 의식해 보세요.</p>`;
+  }else $('#weak').hidden=true;
+  $('#hist').innerHTML=h.length?`<thead><tr><th>날짜</th><th>문항</th><th>준비/답변</th><th>핵심 요소</th><th>점수</th><th>고칠 점</th><th></th></tr></thead><tbody>`+
+    h.map((r,i)=>`<tr><td class="n">${esc(new Date(r.date).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}))}</td><td>${esc(r.title)}${r.sent?' <span class="done">· 제출함</span>':''}</td><td class="n">${fmt(r.prep)} / ${fmt(r.ans)}</td><td class="n">${r.kp}/${r.kpTotal}</td><td class="n"><b>${r.total}</b>/20</td><td>${esc(r.reflect||'')}${r.answer?`<details><summary>답변 글 보기</summary><p>${esc(r.answer)}</p></details>`:''}</td><td><button class="btn" data-del="${i}" aria-label="기록 삭제">삭제</button></td></tr>`).join('')+'</tbody>':'';
+}
+$('#hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const h=store.get('history',[]);h.splice(+b.dataset.del,1);store.set('history',h);renderHistory()});
+$('#copyHist').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(JSON.stringify(store.get('history',[]),null,2));$('#histMsg').textContent='복사했습니다.'}
+  catch(e){$('#histMsg').textContent='복사가 막혀 있습니다.'}});
+let clr=0;
+$('#clearHist').addEventListener('click',()=>{
+  if(!clr){clr=1;$('#histMsg').textContent='한 번 더 누르면 모두 지워집니다.';setTimeout(()=>{clr=0},4000);return}
+  clr=0;store.set('history',[]);$('#histMsg').textContent='지웠습니다.';renderHistory()});
+
+/* ---------- answer text: optional dictation with the browser's Web Speech API ---------- */
+// Chrome and Edge send the audio to the browser vendor for recognition, so it stays off until the student agrees.
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let sr=null,srWant=false,srFail=0;
+function sttUI(){
+  const b=$('#sttBtn');
+  if(!SR){b.hidden=true;$('#sttMsg').textContent='이 브라우저는 받아쓰기를 지원하지 않습니다(크롬·엣지에서 가능). 답변을 마친 뒤 직접 입력하세요.';return}
+  b.setAttribute('aria-pressed',String(srWant));b.textContent=srWant?'받아쓰기 끄기':'받아쓰기 켜기';
+  if(srWant)$('#sttMsg').textContent=run&&run.paused?'일시정지 중에는 받아 적지 않습니다.':'듣는 중입니다. 또박또박 말해 보세요.';
+}
+function srStart(){
+  if(!SR||sr||!run||run.phase!=='ans'||run.paused)return;
+  try{
+    const r=new SR(),own=run;r.lang='ko-KR';r.continuous=true;r.interimResults=true;
+    r.onresult=e=>{
+      if(run!==own)return; // late result from a practice the student already left or saved
+      let fin='',tmp='';
+      for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t}
+      // stop() still delivers the last words, after finish() has copied the text to the review box
+      if(fin.trim()){const a=$(run.phase==='review'?'#revAns':'#ansText');a.value=(a.value&&!/\s$/.test(a.value)?a.value+' ':a.value)+fin.trim();a.scrollTop=a.scrollHeight;srFail=0}
+      $('#sttLive').textContent=run.phase==='ans'?tmp:'';
+    };
+    r.onerror=e=>{
+      if(e.error==='no-speech'||e.error==='aborted')return;
+      srFail++;
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'||srFail>=3){
+        srWant=false;sttUI();
+        $('#sttMsg').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크 사용이 허용되지 않았습니다. 주소창의 마이크 권한을 확인하세요.':'받아쓰기 연결이 끊겼습니다. 답변을 마친 뒤 직접 입력하세요.';
+      }
+    };
+    r.onend=()=>{sr=null;$('#sttLive').textContent='';if(srWant&&run&&run.phase==='ans'&&!run.paused)setTimeout(srStart,300)};
+    r.start();sr=r;
+  }catch(e){sr=null;srWant=false;$('#sttMsg').textContent='받아쓰기를 시작하지 못했습니다.'}
+  sttUI();
+}
+function srHalt(){if(sr){try{sr.stop()}catch(e){}}sttUI()} // stops listening but keeps the student's on/off choice
+$('#sttBtn').addEventListener('click',()=>{
+  if(srWant){srWant=false;store.set('sttOn',false);srHalt();$('#sttMsg').textContent='';return}
+  if(!store.get('sttOk',false)){$('#sttNote').hidden=false;return}
+  srWant=true;srFail=0;store.set('sttOn',true);srStart();sttUI();
+});
+$('#sttAgree').addEventListener('click',()=>{store.set('sttOk',true);store.set('sttOn',true);$('#sttNote').hidden=true;srWant=true;srFail=0;srStart();sttUI()});
+$('#sttNo').addEventListener('click',()=>{$('#sttNote').hidden=true});
+
+/* ---------- assignment link: ?sets=ID1,ID2&due=2026-12-10T18:00&n=2 (carries no personal data) ---------- */
+const dueTime=d=>new Date(d.length===10?d+'T23:59:59':d+':00').getTime(); // no zone suffix: the student's local time
+const SET_ID=/^[A-Za-z0-9-]{1,40}$/;
+const BOX_ID=/^[A-HJKMNP-Z2-9]{10}$/,PUB_KEY=/^[A-Za-z0-9_-]{87}$/,RID=/^[A-HJKMNP-Z2-9]{16}$/;
+function validDue(v){ // also rejects dates the parser would roll over, such as 02-31
+  if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3]):[0-5]\d)?$/.test(v))return false;
+  const d=new Date(dueTime(v));
+  return !isNaN(d)&&d.getFullYear()===+v.slice(0,4)&&d.getMonth()+1===+v.slice(5,7)&&d.getDate()===+v.slice(8,10);
+}
+function parseTask(q){
+  const sets=[...new Set(String(q.sets||'').split(',').map(s=>s.trim()).filter(s=>SET_ID.test(s)))].slice(0,50);
+  let n=parseInt(q.n,10);if(!(n>=1&&n<=200))n=0;
+  if(!sets.length&&!n)return null;
+  if(sets.length)n=Math.min(n||sets.length,sets.length);
+  const due=validDue(q.due)?q.due:'';
+  // box + pk: the teacher's mailbox id and public key. Both must be well-formed or submitting stays off.
+  const sub=BOX_ID.test(q.box||'')&&PUB_KEY.test(q.pk||''),box=sub?q.box:'',pk=sub?q.pk:'';
+  return {sets,n,due,box,pk,key:[sets.join(','),n,due,box,pk].join('|')};
+}
+let task=store.get('task',null);
+if(!task||!Array.isArray(task.sets)||!task.sets.every(s=>typeof s==='string'&&SET_ID.test(s))||!Number.isInteger(task.n)||task.n<1||task.n>200||
+  typeof task.since!=='string'||typeof task.key!=='string'||!(task.due===''||validDue(task.due)))task=null; // stored value was edited or is from another format
+if(task&&(task.box||task.pk)&&!(BOX_ID.test(task.box||'')&&PUB_KEY.test(task.pk||'')))task=null;
+const taskOnly=()=>!!(task&&task.sets.length&&st.taskOnly);
+function taskDone(){ // distinct sets answered since the assignment was first opened on this device
+  const ids=new Set();
+  for(const h of store.get('history',[]))if(h.date>=task.since&&(!task.sets.length||task.sets.includes(h.id)))ids.add(h.id);
+  return ids;
+}
+const taskRecords=()=>store.get('history',[]).filter(h=>h.date>=task.since&&(!task.sets.length||task.sets.includes(h.id)));
+const taskUnsent=()=>taskRecords().filter(h=>h.sent!==task.box);
+let taskArm=0,subBusy=false,subNote='';
+function renderTask(){
+  const b=$('#taskBox');b.hidden=!task;if(!task)return;
+  const done=Math.min(taskDone().size,task.n),missing=task.sets.filter(id=>!published().some(s=>s.id===id));
+  let when='',dday='';
+  if(task.due){
+    const t=dueTime(task.due),d=new Date(t),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+    when=d.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'})+(task.due.length>10?' '+d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'')+'까지 ';
+    const left=Math.round((day(d)-day(new Date()))/864e5);
+    dday=done>=task.n?'':t<Date.now()?'<span class="late">기한이 지났습니다</span>':left===0?'<span class="late">오늘 마감</span>':`D-${left}`;
+  }
+  taskArm=0;
+  b.innerHTML=`<div class="row" style="justify-content:space-between">
+      <div><h3>선생님이 낸 과제</h3><p><b>${esc(when)}답변 ${task.n}개</b>${task.sets.length?'':' (문항은 자유롭게 고르세요)'}</p></div>
+      <div class="row">${task.sets.length?`<button class="btn" id="taskAll">${st.taskOnly?'전체 문항 보기':'과제 문항만 보기'}</button>`:''}<button class="btn" id="taskOff">과제 닫기</button></div>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${task.n}" aria-valuenow="${done}" aria-label="과제 진행"><i style="width:${done/task.n*100}%"></i></div>
+    <p>${done>=task.n?'<b>과제를 모두 마쳤습니다.</b>':`${done} / ${task.n}개 완료`} ${dday}</p>
+    ${missing.length?`<p class="small late">과제 문항 ${missing.length}개(${missing.map(esc).join(', ')})를 찾을 수 없습니다. 학교 문제은행 연결을 확인하세요.</p>`:''}
+    <p class="small mute">자기평가까지 마치고 [기록 저장]을 눌러야 1개로 셉니다. 기록은 이 브라우저에만 저장되므로 과제는 같은 기기·브라우저에서 이어서 하세요.</p>
+    ${task.box?submitHtml():''}`;
+}
+function submitHtml(){
+  const all=taskRecords(),wait=taskUnsent().length;
+  return `<div class="submit">
+    <div class="row">
+      <label class="small" for="subCode"><b>제출 코드</b></label>
+      <input id="subCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(store.get('subCode',''))}">
+      <button class="btn pri" id="subBtn" ${subBusy||!wait?'disabled':''}>${wait?`선생님께 제출 (${wait}개)`:'제출할 답변 없음'}</button>
+      <span class="small mute">${all.length-wait?`제출 완료 ${all.length-wait}개`:''}</span>
+    </div>
+    <p class="small" id="subMsg" aria-live="polite">${esc(subNote)}</p>
+    <p class="small mute">제출하면 답변 글·자기평가·고칠 점이 이 기기에서 암호화되어 과제를 낸 선생님만 열어 볼 수 있습니다. 메모는 보내지 않고, 이름과 학번도 보내지 않습니다. 제출 코드는 선생님께 받으세요.</p>
+  </div>`;
+}
+async function submitTask(){
+  if(subBusy||!task||!task.box)return;
+  const say=t=>{subNote=t;renderTask()};
+  const code=String(store.get('subCode','')).trim().toUpperCase(),sch=store.get('school',null);
+  if(!/^[A-Z0-9]{4,8}$/.test(code))return say('선생님께 받은 제출 코드를 입력하세요.');
+  if(!sch||!/^https:\/\//.test(sch.api||''))return say('학교 문제은행에 연결된 뒤에 제출할 수 있습니다. 선생님이 준 링크로 다시 들어오세요.');
+  if(!window.Seal||!window.crypto||!crypto.subtle)return say('이 브라우저에서는 암호화 제출을 할 수 없습니다. 크롬이나 엣지 최신 버전을 쓰세요.');
+  subBusy=true;say('제출하는 중…');
+  // The student's own key pair lets the teacher answer with feedback only this browser can open.
+  let key=store.get('replyKey',null);
+  if(!key||!PUB_KEY.test(key.publicKey||'')||!key.privateJwk){try{key=await Seal.generateKeyPair();if(!store.set('replyKey',key))key=null}catch(e){key=null}}
+  let sent=0,fail='';
+  for(const date of taskUnsent().map(r=>r.date)){ // one record per request keeps each row under the sheet's cell limit
+    try{
+      const h0=store.get('history',[]),r=h0.find(x=>x.date===date);if(!r)continue;
+      if(key&&!RID.test(r.rid||'')){r.rid=Seal.randomId(16);store.set('history',h0)} // kept so a re-send reuses the same reply id
+      const {memo,sent:_s,fb:_f,...rec}=r;rec.reflect=String(rec.reflect||'').slice(0,2000);
+      const data=await Seal.seal(task.pk,{v:1,code,sentAt:new Date().toISOString(),reply:key?{pk:key.publicKey}:null,records:[rec]},task.box);
+      const res=await fetch(sch.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'submit',code:sch.code,box:task.box,data})});
+      const d=await res.json();if(!d||!d.ok)throw new Error((d&&d.error)||'서버가 제출을 받지 못했습니다.');
+      const h=store.get('history',[]),m=h.find(x=>x.date===date);if(m){m.sent=task.box;store.set('history',h)}
+      sent++;
+    }catch(e){fail=e.message||'네트워크 오류';break}
+  }
+  subBusy=false;
+  say(fail?`${sent?sent+'개는 제출했고, ':''}제출하지 못했습니다: ${fail}`:`${sent}개를 제출했습니다. 선생님이 받아 보면 확인할 수 있습니다.`);
+}
+$('#taskBox').addEventListener('input',e=>{if(e.target.id==='subCode')store.set('subCode',e.target.value.trim().toUpperCase().slice(0,8))});
+$('#taskBox').addEventListener('click',e=>{
+  if(e.target.id==='subBtn')submitTask();
+  if(e.target.id==='taskAll'){st.taskOnly=!st.taskOnly;renderList()}
+  if(e.target.id==='taskOff'){
+    if(!taskArm){taskArm=1;e.target.textContent='한 번 더 누르면 닫습니다';setTimeout(()=>{taskArm=0},4000);return}
+    taskArm=0;task=null;store.set('task',null);renderList();
+  }
+});
+
+/* ---------- answer self-check: word matching only, nothing is sent anywhere or saved ---------- */
+$('#chkBtn').addEventListener('click',()=>{
+  const text=$('#revAns').value.trim(),o=$('#chkOut');
+  if(!text||!run){o.innerHTML='<p class="small mute">답변 글을 먼저 적으세요.</p>';return}
+  const r=AnswerCheck.checkAnswer(text,run.set);
+  const li=x=>`<li class="${x.ok?'y':'n'}">${x.ok?esc(x.label):`<b>${esc(x.label)}</b>`}${!x.ok&&x.tip?`<span class="tip">${esc(x.tip)}</span>`:''}</li>`;
+  const miss=[...r.format,...r.points].filter(x=>!x.ok).length;
+  o.innerHTML=`<ul class="chk">${r.format.map(li).join('')}</ul>`+
+    (r.points.length?`<h3 style="margin:14px 0 0;font-size:15px">핵심 요소와 관련된 낱말</h3><ul class="chk">${r.points.map(x=>li({...x,tip:'관련 낱말을 찾지 못했습니다. 다른 말로 표현했다면 직접 확인하세요.'})).join('')}</ul>`:'')+
+    `<p class="small mute" style="margin-bottom:0">${miss?`확인해 볼 곳이 ${miss}개 있습니다. 고친 뒤 다시 눌러 보세요.`:'찾아본 항목은 모두 있습니다.'} 낱말이 있는지만 보는 점검이라, 내용이 맞는지와 논리가 탄탄한지는 판단하지 못합니다.${r.unchecked&&r.points.length?` 핵심 요소 ${r.unchecked}개는 점검 낱말이 없어 보지 않았습니다.`:''}</p>`;
+});
+
+/* ---------- teacher feedback: fetched as ciphertext by reply id, opened with this browser's key ---------- */
+let fbBusy=false,fbNote='';
+const fbWaiting=()=>store.get('history',[]).filter(r=>r.sent&&RID.test(r.rid||''));
+function fbBadge(){
+  const n=store.get('history',[]).filter(r=>r.fb&&!r.fb.seen).length;
+  $('.tab[data-go=history]').textContent=n?`내 기록 · 새 피드백 ${n}`:'내 기록';
+}
+function markFeedbackSeen(){
+  const h=store.get('history',[]);let ch=false;
+  for(const r of h)if(r.fb&&!r.fb.seen){r.fb.seen=true;ch=true}
+  if(ch)store.set('history',h);fbBadge();
+}
+function renderFeedback(){
+  const h=store.get('history',[]),L=h.filter(r=>r.fb),b=$('#fbBox');
+  b.hidden=!L.length&&!fbWaiting().length;if(b.hidden)return;
+  const d=v=>{const t=new Date(v);return isNaN(t)?'':t.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})};
+  b.innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">선생님 피드백</h3>
+      <div class="row"><span class="small mute" id="fbMsg" aria-live="polite">${esc(fbNote)}</span><button class="btn" id="fbCheck" ${fbBusy?'disabled':''}>새 피드백 확인</button></div></div>`+
+    (L.length?L.map(r=>`<div class="fb"><b>${esc(r.title)}</b> <span class="small mute">${esc(d(r.date))} 연습 · ${esc(d(r.fb.at))} 피드백</span>
+      <div class="meta" style="margin-top:6px">${RUBRIC.map(x=>`<span class="tag">${esc(x.n)} ${r.fb.scores[x.k]||'–'} (내 평가 ${+r.scores[x.k]||'–'})</span>`).join('')}</div>
+      ${r.fb.text?`<p>${esc(r.fb.text)}</p>`:''}</div>`).join(''):
+    '<p class="small mute" style="margin-bottom:0">제출한 답변에 선생님이 피드백을 보내면 여기에 나타납니다.</p>');
+}
+async function checkFeedback(quiet){
+  if(fbBusy)return;
+  const say=t=>{if(!quiet||!t)fbNote=t;if(!$('#v-history').hidden)renderFeedback()};
+  const sch=store.get('school',null),key=store.get('replyKey',null),rids=fbWaiting().map(r=>r.rid).slice(0,50);
+  if(!rids.length||!key||!key.privateJwk||!sch||!/^https:\/\//.test(sch.api||''))return say(rids.length?'학교 문제은행에 연결된 뒤에 확인할 수 있습니다.':'');
+  fbBusy=true;say('확인하는 중…');
+  try{
+    const res=await fetch(sch.api+(sch.api.includes('?')?'&':'?')+'action=feedback&code='+encodeURIComponent(sch.code)+'&rids='+rids.join(','),{cache:'no-store'});
+    const d=await res.json();if(!d||!d.ok)throw new Error((d&&d.error)||'피드백을 불러오지 못했습니다.');
+    const h=store.get('history',[]),got=[];let fresh=0;
+    for(const it of Array.isArray(d.items)?d.items:[]){
+      try{
+        const r=h.find(x=>x.rid===it.rid);if(!r)continue;
+        const f=await Seal.open(key.privateJwk,it.data,it.rid);
+        if(!f||f.rid!==it.rid)continue;
+        const scores={};for(const x of RUBRIC){const v=+((f.scores||{})[x.k]);if(v>=1&&v<=4)scores[x.k]=Math.round(v)}
+        const at=typeof f.at==='string'?f.at:new Date().toISOString();
+        if(!r.fb||r.fb.at!==at){r.fb={scores,text:String(f.text||'').slice(0,4000),at,seen:false};fresh++}
+        got.push(it.rid);
+      }catch(e){/* not openable with this browser's key: leave it on the server */}
+    }
+    if(got.length&&store.set('history',h)){ // now that it is saved here, the server copy can go
+      fetch(sch.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'feedbackAck',code:sch.code,rids:got})}).catch(()=>{});
+    }
+    fbBusy=false;fbBadge();
+    if(fresh&&!$('#v-history').hidden)markFeedbackSeen();
+    say(fresh?`새 피드백 ${fresh}개를 받았습니다.`:'새 피드백이 없습니다.');
+    if(fresh&&!$('#v-home').hidden)renderList();
+  }catch(e){fbBusy=false;say('확인하지 못했습니다: '+(e.message||'네트워크 오류'))}
+}
+$('#fbBox').addEventListener('click',e=>{if(e.target.id==='fbCheck')checkFeedback(false)});
+fbBadge();setTimeout(()=>checkFeedback(true),2500); // quiet check shortly after the page opens
+
+/* ---------- exam index: metadata and a link to the official report, never the exam text ---------- */
+const arr=v=>Array.isArray(v)?v:[];
+const EXAM_SRC={embed:[],file:null,school:[]}; // common index (embedded, or exams.json beside the page) + school index
+try{EXAM_SRC.embed=arr(JSON.parse($('#exams').textContent))}catch(e){}
+let EXAMS=[];
+let xs={univ:'',year:'',topic:'',subj:'',q:'',open:''};
+const examName=x=>`${x.univ} ${x.year}학년도`;
+function examTimes(x){
+  const f=x.format||{},p=+f.prepMin,a=+f.ansMin;
+  return p>0&&a>0?{prep:Math.min(180,p),ans:Math.min(180,a)}:null;
+}
+function mergeExams(){
+  const m=new Map();
+  for(const x of [...arr(EXAM_SRC.file||EXAM_SRC.embed),...arr(EXAM_SRC.school)])if(x&&typeof x==='object'&&x.id&&x.univ)m.set(String(x.id),x);
+  EXAMS=[...m.values()].sort((a,b)=>(+b.year||0)-(+a.year||0)||String(a.univ).localeCompare(String(b.univ),'ko'));
+  if(!$('#v-exams').hidden){renderExamFilters();renderExams()}
+}
+function renderExamFilters(){
+  const uniq=f=>[...new Set(EXAMS.flatMap(f).map(String))];
+  const fill=(sel,key,label,values)=>{
+    $(sel).innerHTML=`<option value="">${label} 전체</option>`+values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    if(!values.includes(xs[key]))xs[key]='';
+    $(sel).value=xs[key];
+  };
+  fill('#xUniv','univ','대학',uniq(x=>[x.univ]).sort((a,b)=>a.localeCompare(b,'ko')));
+  fill('#xYear','year','학년도',uniq(x=>[x.year]).sort((a,b)=>b-a));
+  fill('#xTopic','topic','주제',uniq(x=>arr(x.topics)).sort((a,b)=>a.localeCompare(b,'ko')));
+  fill('#xSubj','subj','연계 교과',uniq(x=>arr(x.subjects)).sort((a,b)=>a.localeCompare(b,'ko')));
+}
+function examsFiltered(){
+  const q=xs.q.toLowerCase();
+  return EXAMS.filter(x=>(!xs.univ||String(x.univ)===xs.univ)&&(!xs.year||String(x.year)===xs.year)&&
+    (!xs.topic||arr(x.topics).includes(xs.topic))&&(!xs.subj||arr(x.subjects).includes(xs.subj))&&
+    (!q||[x.univ,x.admission,x.unit,x.summary,...arr(x.topics),...arr(x.questionTypes)].join(' ').toLowerCase().includes(q)));
+}
+function recommend(x){ // sets written after this exam first, then shared topics and subjects
+  const tp=new Set(arr(x.topics)),sb=new Set(arr(x.subjects));
+  const scored=published().map(s=>({s,n:(arr(s.refExams).includes(x.id)?100:0)+arr(s.topics).filter(t=>tp.has(t)).length*2+arr(s.subjects).filter(t=>sb.has(t)).length}));
+  const hit=scored.filter(o=>o.n>0).sort((a,b)=>b.n-a.n).slice(0,4);
+  return hit.length?{related:true,sets:hit.map(o=>o.s)}:{related:false,sets:scored.filter(o=>o.s.track===x.track).slice(0,3).map(o=>o.s)};
+}
+function examCard(x){
+  const f=x.format||{},fm=[],t=examTimes(x);
+  if(+f.passages>0)fm.push(`제시문 ${+f.passages}개`);
+  if(f.english===true)fm.push('영어 제시문 포함');
+  if(t)fm.push(`준비 ${t.prep}분 · 답변 ${t.ans}분`);
+  const url=/^https:\/\/\S+$/.test(String(x.reportUrl||''))?x.reportUrl:''; // only https links become clickable
+  const open=xs.open===String(x.id);
+  let rec='';
+  if(open){
+    const r=recommend(x);
+    rec=`<div class="xrec"><b>${t?`이 기출의 시간(준비 ${t.prep}분 · 답변 ${t.ans}분)으로 연습할 문항을 고르세요.`:'기출에 시간 정보가 없어 [문제 고르기]의 시간 설정으로 연습합니다.'}</b>
+      <p class="small mute">${r.sets.length?(r.related?'이 기출과 주제나 교과가 겹치는 문제은행 문항입니다.':'주제가 겹치는 문항이 없어 같은 계열 문항을 보여 줍니다.'):'지금 문제은행에 연습할 문항이 없습니다.'}</p>
+      <div class="list">${r.sets.map(s=>`<button class="card" data-set="${esc(s.id)}" data-exam="${esc(x.id)}">
+        <span class="meta"><span class="tag">${esc(s.track)}</span>${arr(s.refExams).includes(x.id)?'<span class="done">이 기출 형식으로 만든 문항</span>':''}</span>
+        <span class="t">${esc(s.title)}</span><span class="meta">${arr(s.topics).map(v=>'#'+esc(v)).join(' ')}</span></button>`).join('')}</div></div>`;
+  }
+  return `<article class="box xcard">
+    <span class="meta"><span class="tag">${esc(x.track)}</span><span class="tag">${x.source==='school-review'?'학교 복기 자료':'공식 보고서'}</span>${arr(x.questionTypes).map(v=>`<span class="tag">${esc(v)}</span>`).join('')}</span>
+    <h3>${esc(examName(x))} · ${esc(x.admission)}${x.unit?` · ${esc(x.unit)}`:''}</h3>
+    <p>${esc(x.summary)}</p>
+    <span class="meta">${arr(x.topics).map(v=>'#'+esc(v)).join(' ')}</span>
+    <p class="small mute">${[fm.join(' · '),arr(x.subjects).length?'연계: '+arr(x.subjects).map(esc).join(', '):''].filter(Boolean).join(' / ')}</p>
+    <div class="row">
+      ${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">공식 보고서 열기${x.pages?` (${esc(x.pages)}쪽)`:''}</a>`:'<span class="small mute">공식 보고서 링크 없음</span>'}
+      <button class="btn pri" data-open="${esc(x.id)}" aria-expanded="${open}">${open?'닫기':'이 형식으로 연습'}</button>
+    </div>${rec}
+  </article>`;
+}
+function renderExams(){
+  const L=examsFiltered();
+  $('#xCount').textContent=EXAMS.length?`등록된 기출 ${EXAMS.length}건 가운데 ${L.length}건`:'';
+  $('#xlist').innerHTML=!EXAMS.length?'<div class="empty">아직 등록된 기출 색인이 없습니다. 선생님이 학교 문제은행에 기출을 등록하면 여기에 나타납니다.</div>':
+    L.length?L.map(examCard).join(''):'<div class="empty">조건에 맞는 기출이 없습니다.</div>';
+}
+for(const [sel,key] of [['#xUniv','univ'],['#xYear','year'],['#xTopic','topic'],['#xSubj','subj']])
+  $(sel).addEventListener('change',e=>{xs[key]=e.target.value;renderExams()});
+$('#xq').addEventListener('input',e=>{xs.q=e.target.value.trim();renderExams()});
+$('#xlist').addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');
+  if(o){xs.open=xs.open===o.dataset.open?'':o.dataset.open;return renderExams()}
+  const c=e.target.closest('[data-set]');
+  if(c)start(c.dataset.set,EXAMS.find(x=>String(x.id)===c.dataset.exam));
+});
+async function loadSchoolExams(api,code){ // optional: older school backends have no exam index
+  try{
+    const r=await fetch(api+(api.includes('?')?'&':'?')+'action=exams&code='+encodeURIComponent(code),{cache:'no-store'});
+    const d=await r.json();EXAM_SRC.school=d&&d.ok?arr(d.exams):[];
+  }catch(e){EXAM_SRC.school=[]}
+  mergeExams();
+}
+mergeExams();
+fetch('exams.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){EXAM_SRC.file=d;mergeExams()}}).catch(()=>{});
+
+/* ---------- bank sources: school (GAS) > questions.json beside the page > embedded ---------- */
+const EMBED=BANK;
+function useBank(d,label){BANK=d;$('#schoolState').textContent=label;renderChips();if(!$('#v-home').hidden)renderList()}
+async function connectSchool(api,code,quiet){
+  const st=$('#schoolState');st.textContent='연결 중…';
+  try{
+    if(!/^https:\/\//.test(api))throw new Error('주소는 https로 시작해야 합니다.');
+    const url=api+(api.includes('?')?'&':'?')+'action=bank&code='+encodeURIComponent(code);
+    const r=await fetch(url,{cache:'no-store'});const d=await r.json();
+    if(!d.ok)throw new Error(d.error||'연결에 실패했습니다.');
+    store.set('school',{api,code});$('#sOff').hidden=false;
+    loadSchoolExams(api,code);
+    if(!d.sets.length){useBank(EMBED,`${d.school.name} 연결됨 · 아직 공개된 문항이 없어 공통 샘플 사용 중`);return}
+    useBank(d.sets,`${d.school.name} 연결됨 · 공개 문항 ${d.sets.length}개`);
+  }catch(e){
+    useBank(EMBED,'연결 실패: '+(e.message||'네트워크 오류')+' · 공통 샘플 사용 중');
+    if(!quiet)$('#schoolBox').open=true;
+  }
+}
+$('#sConnect').addEventListener('click',()=>connectSchool($('#sApi').value.trim(),$('#sCode').value.trim(),false));
+$('#sOff').addEventListener('click',()=>{EXAM_SRC.school=[];mergeExams();store.set('school',null);$('#sOff').hidden=true;$('#sApi').value='';$('#sCode').value='';loadDefault()});
+function loadDefault(){
+  useBank(EMBED,'연결 안 됨 · 공통 샘플 문항 사용 중');
+  fetch('questions.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+    if(Array.isArray(d)&&d.length&&!store.get('school',null))useBank(d,`연결 안 됨 · 공통 문항 ${d.length}개 사용 중`)}).catch(()=>{});
+}
+renderChips();show('home');
+{
+  let qs={};try{qs=Object.fromEntries(new URLSearchParams(location.search))}catch(e){}
+  const nt=parseTask(qs);
+  if(nt&&(!task||task.key!==nt.key)){task={...nt,since:new Date().toISOString()};store.set('task',task);renderList()}
+  const saved=store.get('school',null);
+  const api=qs.api||(saved&&saved.api)||'',code=qs.code||(saved&&saved.code)||'';
+  if(api&&code){$('#sApi').value=api;$('#sCode').value=code;connectSchool(api,code,true)}else loadDefault();
+}
+}
+</script>
+</body>
+</html>
